@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Cache-Control" content="no-cache"><title>爸妈在哪儿 · 游记</title>
+<style>body{margin:0;background:#f5f1ea;color:#1a1c1e;font:18px/1.6 "PingFang SC","Microsoft YaHei",sans-serif}header{background:#0e4b5a;color:#fff;padding:22px 18px}h1{margin:0;font-size:28px}main{max-width:820px;margin:0 auto;padding:12px 14px 40px}.c{background:#fff;border:1px solid #e0dad0;border-radius:14px;padding:14px 16px;margin:12px 0}h2{color:#0e4b5a;margin:22px 4px 6px}h3{margin:0 0 4px}.t{color:#585d61;font-size:15px}button,.b{font-size:16px;font-weight:700;background:#0e4b5a;color:#fff;border:0;border-radius:12px;padding:9px 16px;min-height:44px;text-decoration:none;display:inline-block;margin:6px 8px 0 0}.b.o{background:#fff;color:#0e4b5a;border:2px solid #0e4b5a}input{font-size:18px;padding:8px;border:2px solid #0e4b5a;border-radius:10px;width:100%;max-width:360px}svg{display:block;width:100%;height:auto;background:#efe9de;border-radius:10px}.lg span{display:inline-block;margin-right:14px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle}table{width:100%;border-collapse:collapse;font-size:15px}td{border-top:1px solid #e0dad0;padding:4px 6px}#msg{color:#585d61}</style></head><body>
+<header><h1>爸妈在哪儿 · 游记</h1><div>他们同意分享、网页开着的时候才有记录</div></header>
+<main>
+<div id="keybox" class="c" style="display:none"><p>输入查看密钥：</p><input id="kin" autocomplete="off"><br><button id="kgo">查看</button></div>
+<p><button id="r">刷新</button> <span id="msg"></span></p>
+<div id="latest"></div><div id="days"></div>
+</main>
+<script>
+(function(){
+var SB={url:"https://yfiglrmgxttthuaslqeq.supabase.co",key:"sb_publishable_qnM7YAKUokN5qXQxg4RVPg_Ba5YQwnk"};
+var COL=["#b3261e","#0e4b5a","#1f7a3d","#6b3fa0","#c77700"];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function key(){var m=location.hash.match(/k=([0-9a-f]{16,64})/i);if(m){try{sessionStorage.setItem("tjk",m[1])}catch(e){}return m[1]}try{return sessionStorage.getItem("tjk")}catch(e){return null}}
+// WGS-84 -> GCJ-02 (standard public formula)
+function outCN(lat,lng){return lng<72.004||lng>137.8347||lat<0.8293||lat>55.8271}
+function tl(x,y){var r=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r}
+function tg(x,y){var r=300+x+2*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r}
+function gcj(lat,lng){if(outCN(lat,lng))return [lat,lng];var a=6378245,ee=0.00669342162296594323,dl=tl(lng-105,lat-35),dn=tg(lng-105,lat-35),rl=lat/180*Math.PI,m=Math.sin(rl);m=1-ee*m*m;var sm=Math.sqrt(m);dl=dl*180/((a*(1-ee))/(m*sm)*Math.PI);dn=dn*180/(a/sm*Math.cos(rl)*Math.PI);return [lat+dl,lng+dn]}
+function amap(lat,lng,n){var g=gcj(lat,lng);return "https://uri.amap.com/marker?position="+g[1].toFixed(6)+","+g[0].toFixed(6)+"&name="+encodeURIComponent(n)+"&coordinate=gaode&callnative=1&src=tianjin-trip"}
+function bmap(lat,lng,n){var g=gcj(lat,lng);return "https://api.map.baidu.com/marker?location="+g[0].toFixed(6)+","+g[1].toFixed(6)+"&title="+encodeURIComponent(n)+"&content="+encodeURIComponent(n)+"&coord_type=gcj02&output=html&src=webapp.zhcnow.travel"}
+function hm(d){return d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false})}
+function day(d){return (d.getMonth()+1)+"月"+d.getDate()+"日"}
+function draw(groups,names){var all=[];names.forEach(function(n){(groups[n]||[]).forEach(function(p){all.push(p)})});if(!all.length)return "";
+ var la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;all.forEach(function(p){la0=Math.min(la0,p.lat);la1=Math.max(la1,p.lat);lo0=Math.min(lo0,p.lng);lo1=Math.max(lo1,p.lng)});
+ var pad=0.002;la0-=pad;la1+=pad;lo0-=pad;lo1+=pad;var H=Math.max(50,Math.min(130,100*(la1-la0)/((lo1-lo0)*0.78)));
+ function x(p){return 5+90*(p.lng-lo0)/(lo1-lo0)}function y(p){return 5+(H-10)*(la1-p.lat)/(la1-la0)}
+ var s='<svg viewBox="0 0 100 '+H.toFixed(0)+'" xmlns="http://www.w3.org/2000/svg">';
+ names.forEach(function(n,i){var ps=groups[n]||[];if(!ps.length)return;var c=COL[i%COL.length];
+  s+='<polyline fill="none" stroke="'+c+'" stroke-width="0.9" points="'+ps.map(function(p){return x(p).toFixed(1)+","+y(p).toFixed(1)}).join(" ")+'"/>';
+  ps.forEach(function(p,j){s+='<circle cx="'+x(p).toFixed(1)+'" cy="'+y(p).toFixed(1)+'" r="'+(j===ps.length-1?2:1)+'" fill="'+c+'"/>'})});
+ var km=111*(lo1-lo0)*0.78;return s+'</svg><p class="t">比例：图宽约 '+km.toFixed(1)+' 公里。点越大是这一天最后的位置。</p>'}
+function load(){var k=key();if(!k){$("keybox").style.display="block";$("msg").textContent="";return}
+ $("msg").textContent="加载中……";var x=new XMLHttpRequest();x.open("POST",SB.url+"/rest/v1/rpc/tj_track_read");x.setRequestHeader("apikey",SB.key);x.setRequestHeader("Content-Type","application/json");
+ x.onload=function(){if(x.status!==200){$("msg").textContent=x.status===400||x.status===401||x.status===403?"密钥不对":"读取失败（"+x.status+"）";$("keybox").style.display="block";return}
+  var rows=[];try{rows=JSON.parse(x.responseText)}catch(e){}$("keybox").style.display="none";
+  if(!rows.length){$("msg").textContent="还没有位置记录。爸妈要先在天津选项页里点“同意分享”，而且网页开着才会记录。";$("latest").innerHTML="";$("days").innerHTML="";return}
+  $("msg").textContent="共 "+rows.length+" 个位置点";
+  var names=[],by={},days={};rows.forEach(function(r){var n=r.who||"没写名字";if(names.indexOf(n)<0)names.push(n);var d=new Date(r.ts);var p={lat:r.lat,lng:r.lng,acc:r.acc,d:d,who:n};(by[n]=by[n]||[]).push(p);var dk=day(d);(days[dk]=days[dk]||{});(days[dk][n]=days[dk][n]||[]).push(p)});
+  $("latest").innerHTML='<h2>现在在哪儿（最后一次记录）</h2>'+names.map(function(n,i){var ps=by[n],p=ps[ps.length-1];var mins=Math.round((Date.now()-p.d.getTime())/60000);
+   return '<div class="c"><h3><span class="dot" style="background:'+COL[i%COL.length]+'"></span>'+esc(n)+'</h3><div class="t">'+day(p.d)+' '+hm(p.d)+'（'+(mins<60?mins+" 分钟前":Math.round(mins/60)+" 小时前")+'）· 精度约 '+Math.round(p.acc||0)+' 米</div><a class="b" target="_blank" rel="noopener" href="'+esc(amap(p.lat,p.lng,n+"的位置"))+'">高德地图看 ›</a><a class="b o" target="_blank" rel="noopener" href="'+esc(bmap(p.lat,p.lng,n+"的位置"))+'">百度地图看 ›</a></div>'}).join("");
+  $("days").innerHTML='<h2>游记 · 每天的路线</h2>'+Object.keys(days).map(function(dk){var g=days[dk];
+   return '<div class="c"><h3>'+dk+'</h3><p class="lg">'+names.map(function(n,i){return g[n]?'<span><span class="dot" style="background:'+COL[i%COL.length]+'"></span>'+esc(n)+'（'+g[n].length+' 个点）</span>':""}).join("")+'</p>'+draw(g,names)+
+    names.map(function(n){if(!g[n])return "";return '<details><summary>'+esc(n)+' 的时间点</summary><table>'+g[n].map(function(p){return '<tr><td>'+hm(p.d)+'</td><td><a target="_blank" rel="noopener" href="'+esc(amap(p.lat,p.lng,n+" "+hm(p.d)))+'">高德</a> · <a target="_blank" rel="noopener" href="'+esc(bmap(p.lat,p.lng,n+" "+hm(p.d)))+'">百度</a></td></tr>'}).join("")+'</table></details>'}).join("")+'</div>'}).join("")};
+ x.onerror=function(){$("msg").textContent="网络不通，读不到"};x.send(JSON.stringify({k:k}))}
+$("kgo").onclick=function(){var v=$("kin").value.replace(/\s/g,"");if(v){location.hash="k="+v;load()}};
+$("r").onclick=load;window.addEventListener("hashchange",load);load();
+})();
+</script></body></html>

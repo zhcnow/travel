@@ -56,8 +56,18 @@ li.on .tick{background:#1f7a3d;border-color:#1f7a3d}
 textarea{width:100%;min-height:200px;font:17px/1.6 "PingFang SC",sans-serif;border:1px solid #e0dad0;border-radius:12px;padding:12px;background:#f5f1ea;color:#1a1c1e}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .sec{background:#fff;color:#0e4b5a;border:2px solid #0e4b5a}
+.locbox{border-radius:16px;padding:16px;margin:16px 0;background:#fff;border:3px solid #0e4b5a}
+.locbox h2{margin:0 0 8px}.locbox p{margin:6px 0}.locbox label{display:block;font-weight:700;margin-top:8px}
+.locbox input{width:100%;font-size:20px;padding:10px 12px;border:2px solid #0e4b5a;border-radius:10px;margin-top:6px}
+.locbox button{font-size:18px;font-weight:700;border-radius:12px;padding:10px 18px;min-height:48px;border:2px solid #0e4b5a;background:#fff;color:#0e4b5a;margin:10px 10px 0 0}
+.locbox button.y{background:#1f7a3d;border-color:#1f7a3d;color:#fff}
+.locbox.on{position:sticky;top:0;z-index:6;border-color:#1f7a3d;background:#e6f4ea;padding:10px 14px}
+.locbox.on button{min-height:40px;padding:6px 12px;font-size:16px;margin:6px 8px 0 0}
+.locbox.off{border-width:1px;padding:10px 14px}
+.lm{display:block;color:#585d61;font-size:15px}.lb{display:block}
 footer{color:#585d61;font-size:15px;padding:24px 18px}
 @media(prefers-color-scheme:dark){
+.locbox{background:#1b2125}.locbox.on{background:#16301f}.locbox input{background:#111618;color:#eceae5}
 .hotelbox{background:#1b2125}.driver{color:#7cc3d4}
 .amap{color:#7cc3d4;border-color:#7cc3d4}
 body{background:#111618;color:#eceae5}.map,li,.bar,.panel{background:#1b2125;border-color:#2c3438}
@@ -71,7 +81,7 @@ h2{color:#7cc3d4}.s,.note,.w,footer{color:#a8adb0}li.on{background:#16301f;borde
 <div class="how"><b>怎么选：</b>玩的挑 5–7 个、吃的挑 4–5 个比较合适。<br><span class="warn">海河游船 11 月 30 日起冬季停航，这次坐不了。</span>24日平安夜，滨江道、西开教堂、意式风情区晚上人会很多。</div>
 </div></header>
 <main class="wrap">
-<div class="hotelbox"><h2 style="margin-top:0">住的酒店</h2>
+<div id="locbox" class="locbox" style="display:none"></div><div class="hotelbox"><h2 style="margin-top:0">住的酒店</h2>
 <p class="hname">天津四季酒店</p>
 <p class="driver">天津市和平区赤峰道 138 号</p>
 <p class="small2">给出租车司机看这一行就行。酒店电话：<a href="tel:+862227166688">022-2716 6688</a></p>
@@ -125,6 +135,41 @@ $("copy").addEventListener("click",function(){var t=$("out");function ok(){$("cm
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(ok,legacy)}else{legacy()}});
 paint();
 }catch(err){document.documentElement.className=document.documentElement.className.replace(/\s*js\b/,"")}
+})();
+</script>
+<script>
+(function(){
+try{
+if(!document.getElementById("locbox"))return;
+var SBU="https://yfiglrmgxttthuaslqeq.supabase.co",SBK="sb_publishable_qnM7YAKUokN5qXQxg4RVPg_Ba5YQwnk";
+var box=document.getElementById("locbox");
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var dev=ls("tjdev");if(!dev){dev="d"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);ls("tjdev",dev)}
+var watch=null,last=null,lastSent=0,msg="";
+function dist(a,b){var R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
+function send(p){var x=new XMLHttpRequest();x.open("POST",SBU+"/rest/v1/tj_track");x.setRequestHeader("apikey",SBK);x.setRequestHeader("Content-Type","application/json");x.setRequestHeader("Prefer","return=minimal");
+ x.onload=function(){if(x.status>=200&&x.status<300){lastSent=Date.now();msg="最近一次分享："+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});render()}};
+ x.send(JSON.stringify({device:dev,who:(ls("tjname")||"").slice(0,20)||null,lat:p.lat,lng:p.lng,acc:p.acc,ts:new Date(p.t).toISOString()}))}
+function onPos(pos){var p={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),t:pos.timestamp||Date.now()};
+ var now=Date.now();if(!last||now-lastSent>180000||(now-lastSent>60000&&dist(last,p)>150)){last=p;send(p)}}
+function onErr(e){msg=(e&&e.code===1)?"手机没有允许这个网页用定位，所以位置没有分享。要分享的话，在弹出的提示里点“允许”。":"暂时拿不到位置，过一会儿会再试。";render()}
+function start(){if(!navigator.geolocation){msg="这个浏览器不能用定位。";render();return}
+ if(watch===null){try{watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:60000,timeout:30000})}catch(e){onErr()}}}
+function stop(){if(watch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watch)}watch=null}
+function render(){var c=ls("tjloc"),nm=ls("tjname")||"";box.style.display="block";
+ if(c==="yes"){box.className="locbox on";box.innerHTML='<b>正在分享位置'+(nm?"（"+esc(nm)+"）":"")+'</b><span class="lm">只在这个网页开着的时候记录。'+esc(msg)+'</span><span class="lb"><button id="lcName">改名字</button><button id="lcStop">停止分享</button></span>';
+  document.getElementById("lcStop").onclick=function(){ls("tjloc","no");stop();msg="";render()};
+  document.getElementById("lcName").onclick=function(){ls("tjloc",null);stop();render()};
+ }else if(c==="no"){box.className="locbox off";box.innerHTML='<span class="lm">没有分享位置。</span><button id="lcAsk">分享位置给儿子</button>';
+  document.getElementById("lcAsk").onclick=function(){ls("tjloc",null);render()};
+ }else{box.className="locbox ask";box.innerHTML='<h2>要把你们的位置分享给儿子吗？</h2><p>同意后，<b>只在这个网页开着的时候</b>，每隔几分钟把你的位置发给儿子，他能看到你们走到哪儿了，以后还能做成游记。网页关了就不记了，随时可以点“停止分享”。</p><label for="lcIn">你的名字（比如：爸爸、妈妈）</label><input id="lcIn" maxlength="20" value="'+esc(nm)+'" placeholder="写上名字"><span class="lb"><button id="lcYes" class="y">同意分享</button><button id="lcNo">不分享</button></span><p class="lm" id="lcMsg"></p>';
+  document.getElementById("lcYes").onclick=function(){var v=document.getElementById("lcIn").value.replace(/^\s+|\s+$/g,"");if(!v){document.getElementById("lcMsg").textContent="请先写上名字，儿子才分得清是谁。";return}ls("tjname",v.slice(0,20));ls("tjloc","yes");msg="";render();start()};
+  document.getElementById("lcNo").onclick=function(){ls("tjloc","no");render()};
+ }}
+document.addEventListener("visibilitychange",function(){if(document.hidden)stop();else if(ls("tjloc")==="yes")start()});
+render();if(ls("tjloc")==="yes")start();
+}catch(err){}
 })();
 </script>
 </body></html>
