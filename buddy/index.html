@@ -60,7 +60,17 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 .cityhead{display:flex;align-items:center;gap:10px;margin:10px 0 0}
 .cityhead h2{margin:0;font-size:24px;color:#0e4b5a;flex:1}
 .cityhead button{flex:0 0 auto;padding:8px 12px}
-.bignum{font-size:15px;color:#0e4b5a;margin:4px 2px}
+.bignum{display:none}
+#stats{display:none}
+.sbanner{background:linear-gradient(135deg,#e0763a,#f2a541);color:#fff;border-radius:14px;padding:12px 10px 10px;margin:10px 0 6px;box-shadow:0 4px 14px rgba(224,118,58,.35)}
+.sbanner .st{font-size:13px;font-weight:700;text-align:center;margin-bottom:6px;opacity:.95}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sgrid div{background:rgba(255,255,255,.18);border-radius:10px;padding:6px 2px;text-align:center}
+.sgrid b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.sgrid span{display:block;font-size:11px;line-height:1.25;opacity:.95}
+.sbanner .here{margin-top:8px;background:#fff;color:#0e4b5a;border-radius:10px;padding:7px 10px;text-align:center;font-size:15px;display:none}
+.sbanner .here b{font-size:26px;color:#e0763a}
+@media (max-width:380px){.sgrid b{font-size:24px}}
 </style>
 </head>
 <body>
@@ -69,6 +79,16 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
   <p>一个人旅行？去哪个城市都能找搭子 · Traveling solo? Find buddies in any city</p>
 </header>
 <main>
+<div class="sbanner" id="sbanner">
+  <div class="st">已经有这么多旅行者在用 · Travelers using this map</div>
+  <div class="sgrid">
+    <div><b id="sVis">–</b><span>人打开过<br>visitors</span></div>
+    <div><b id="sShare">–</b><span>人分享过信息<br>shared</span></div>
+    <div><b id="sCity">–</b><span>个城市有人<br>cities</span></div>
+    <div><b id="sInv">–</b><span>个活动邀请<br>invites</span></div>
+  </div>
+  <div class="here" id="sHere"></div>
+</div>
 <section id="home" style="display:none">
   <div class="intro">
     <b>怎么用 · How it works</b>
@@ -191,9 +211,12 @@ const CID = localStorage.getItem('bd_cid') || (() => { const c = Math.random().t
 const store = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; } };
 const myInv = () => store('bd_inv'), myJoins = () => store('bd_joins');
 const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2,'0')).join('');
+function countUp(el, n){ n = +n || 0; const from = parseInt(el.textContent) || 0; if (from === n) { el.textContent = n; return; }
+  const t0 = performance.now(), d = 700; const step = t => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(from + (n - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function loadStats(){ rpc('bd_stats', {}).then(j => { if (!j) return;
   const t = `已有 ${j.visitors} 人打开过这个网站（24 小时内 ${j.visitors_today} 人）· ${j.sharers} 人分享过自己的信息 · ${j.visitors} visitors, ${j.sharers} shared`;
   $('stats').textContent = t;
+  countUp($('sVis'), j.visitors); countUp($('sShare'), j.sharers); countUp($('sCity'), j.cities || 0); countUp($('sInv'), j.invites);
   $('homeStats').innerHTML = `现在 <b>${j.cities || 0}</b> 个城市有 <b>${j.on_map}</b> 人在地图上，<b>${j.invites}</b> 个活动邀请 · ${j.on_map} travelers in ${j.cities || 0} cities, ${j.invites} invites<br><span class="small">${esc(t)}</span>`;
 }).catch(()=>{}); }
 rpc('bd_hit', {p_cid: CID}).catch(()=>{}).finally(loadStats);
@@ -218,7 +241,7 @@ function loadCities(){
   }).catch(e => { $('cityItems').innerHTML = '<div class="count">没连上，稍后再试 · Could not load</div>'; });
 }
 function showHome(push){
-  curCity = ''; $('cityView').style.display = 'none'; $('home').style.display = 'block';
+  curCity = ''; $('sHere').style.display = 'none'; $('cityView').style.display = 'none'; $('home').style.display = 'block';
   if (push) history.pushState({}, '', location.pathname);
   document.title = '旅行搭子地图 · Travel Buddy Map';
   const last = localStorage.getItem('bd_city');
@@ -298,6 +321,8 @@ function invHTML(v){
 function render(){
   layer.clearLayers();
   $('hero').innerHTML = heroHTML();
+  $('sHere').style.display = 'block';
+  $('sHere').innerHTML = `${esc(curCity)} ${fmtD($('vFrom').value)}–${fmtD($('vTo').value)}：<b>${people.length}</b> 人和你同期在这里 · <b>${invites.length}</b> 个邀请<br><span style="font-size:12px;color:#585d61">${people.length} here on your dates · ${invites.length} invites</span>`;
   invites.forEach(v => { if (v.lat == null) return;
     L.marker([v.lat, v.lng], {icon: L.divIcon({className:'', html:'<div style="background:#e0763a;color:#fff;border:2px solid #fff;border-radius:8px;padding:1px 5px;font-size:13px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.4)">★</div>', iconSize:[24,22]})})
       .bindPopup(`<div style="min-width:200px">${invHTML(v)}</div>`, {maxWidth:270}).addTo(layer); });
