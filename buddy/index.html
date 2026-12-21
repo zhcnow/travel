@@ -237,8 +237,9 @@ let known = [];   // 现在有人的城市 [{city, people, invites, first_day, l
 const today = new Date();
 const qs = new URLSearchParams(location.search);
 let curCity = qs.get('city') ? String(qs.get('city')).trim() : '';
-$('vFrom').value = qs.get('from') || '';
-$('vTo').value = qs.get('to') || '';
+// 链接里带的日期不再自动筛选：默认总是显示所有还没离开的人
+$('vFrom').value = '';
+$('vTo').value = '';
 const range = () => { const f = $('vFrom').value, t = $('vTo').value;
   if (!f && !t) return {zh: '所有日期', en: 'all upcoming dates'};
   return {zh: (f ? fmtD(f) : '…') + '–' + (t ? fmtD(t) : '…'), en: (f ? fmtD(f) : '…') + '–' + (t ? fmtD(t) : '…')}; };
@@ -278,7 +279,7 @@ window.onpopstate = () => { const c = new URLSearchParams(location.search).get('
 $('vFrom').onchange = $('vTo').onchange = () => { if ($('vFrom').value && $('vTo').value && $('vTo').value < $('vFrom').value) $('vTo').value = $('vFrom').value; load(); };
 $('clearDates').onclick = () => { $('vFrom').value = ''; $('vTo').value = ''; $('filterBox').style.display = 'none'; $('filterBtn').style.display = 'block'; load(); };
 $('filterBtn').onclick = () => { $('filterBox').style.display = 'grid'; $('filterBtn').style.display = 'none'; $('vFrom').focus(); };
-if (qs.get('from') || qs.get('to')) { $('filterBox').style.display = 'grid'; $('filterBtn').style.display = 'none'; }
+
 
 // ---------- 地图 ----------
 const map = L.map('map', {zoomControl:true}).setView([20, 0], 2);
