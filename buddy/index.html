@@ -117,7 +117,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
     <div><label>我离开 I leave</label><input type="date" id="vTo"></div>
     <div class="full" id="clearDatesWrap"><button type="button" class="sec" id="clearDates" style="width:100%;padding:7px">取消筛选，看所有人 · Show everyone</button></div>
   </div>
-  <div class="hero" id="hero">加载中 · Loading…</div>
+  <div class="hero" id="hero" style="display:none">加载中 · Loading…</div>
   <div id="map"></div>
   <div class="row">
     <button class="pri" id="addBtn">＋ 我也上地图 · Add me</button>
@@ -127,7 +127,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
   <div class="stats" id="stats"></div>
   <h2 class="sec">活动邀请 · Invites</h2>
   <div id="invList"></div>
-  <h2 class="sec">这几天在这里的人 · People here</h2>
+  <h2 class="sec">在这里的人 · People here</h2>
   <div class="count" id="count"></div>
   <div id="list"></div>
 </section>
@@ -347,7 +347,7 @@ function render(){
   invites.forEach(v => { if (v.lat == null) return;
     L.marker([v.lat, v.lng], {icon: L.divIcon({className:'', html:'<div style="background:#e0763a;color:#fff;border:2px solid #fff;border-radius:8px;padding:1px 5px;font-size:13px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.4)">★</div>', iconSize:[24,22]})})
       .bindPopup(`<div style="min-width:200px">${invHTML(v)}</div>`, {maxWidth:270}).addTo(layer); });
-  $('invList').innerHTML = invites.length ? invites.map(v => `<div class="card inv">${invHTML(v)}</div>`).join('') : '<div class="count">这段日期还没有邀请，发起一个吧 · No invites yet, start one</div>';
+  $('invList').innerHTML = invites.length ? invites.map(v => `<div class="card inv">${invHTML(v)}</div>`).join('') : `<div class="count">${filtered() ? '这段日期' : '这里'}还没有邀请，发起一个吧 · No invites yet, start one</div>`;
   const myIds = new Set(mine().map(m => m.id));
   const arr = people.slice();
   arr.sort((a,b) => a.date_from.localeCompare(b.date_from) || (me ? km(me,[a.lat,a.lng]) - km(me,[b.lat,b.lng]) : 0));
