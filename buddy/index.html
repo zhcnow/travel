@@ -50,19 +50,47 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 .inv{border-left:5px solid #e0763a}
 .joins{font-size:13px;color:#585d61;margin-top:4px}
 .full-tag{background:#999}
+.intro{background:#fff;border:1px solid #e0dad0;border-radius:12px;padding:12px 14px;margin:10px 0}
+.intro ol{margin:6px 0 0;padding-left:22px}
+.search{display:flex;gap:8px;margin:10px 0}
+.search input{flex:1;font-size:18px;padding:11px}
+.cityitem{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e0dad0;border-radius:12px;padding:11px 13px;margin:7px 0;cursor:pointer}
+.cityitem b{font-size:18px;color:#0e4b5a}
+.cityitem span{font-size:13px;color:#585d61;text-align:right}
+.cityhead{display:flex;align-items:center;gap:10px;margin:10px 0 0}
+.cityhead h2{margin:0;font-size:24px;color:#0e4b5a;flex:1}
+.cityhead button{flex:0 0 auto;padding:8px 12px}
+.bignum{font-size:15px;color:#0e4b5a;margin:4px 2px}
 </style>
 </head>
 <body>
 <header>
   <h1>旅行搭子地图 · Travel Buddy Map</h1>
-  <p>同一个城市、同一段日期，看看附近谁也想找人一起玩 · Same city, same dates, find someone to explore with</p>
+  <p>一个人旅行？去哪个城市都能找搭子 · Traveling solo? Find buddies in any city</p>
 </header>
 <main>
-  <div class="bar">
-    <div class="full"><label>城市 City</label>
-      <select id="city"></select>
-      <input id="cityOther" placeholder="输入城市名 · Type a city" style="display:none;margin-top:6px">
-    </div>
+<section id="home" style="display:none">
+  <div class="intro">
+    <b>怎么用 · How it works</b>
+    <ol>
+      <li>搜你要去的城市，没有就新建一个 · Search your city, or create it</li>
+      <li>填上你在那里的日期和想做的事 · Add your dates and what you'd like to do</li>
+      <li>同一城市、日期重叠的人都在同一张地图上，可以发起或报名一起玩 · Everyone in the same city on overlapping dates shows on one map. Start or join an outing</li>
+    </ol>
+  </div>
+  <div class="search">
+    <input id="q" list="cityList" placeholder="你要去哪个城市？ · Where are you going?" autocomplete="off" enterkeyhint="go">
+    <datalist id="cityList"></datalist>
+    <button class="pri" id="goBtn" style="flex:0 0 auto">去 · Go</button>
+  </div>
+  <div id="lastCity"></div>
+  <div class="bignum" id="homeStats"></div>
+  <h2 class="sec">现在有人的城市 · Cities with travelers now</h2>
+  <div id="cityItems"><div class="count">加载中 · Loading…</div></div>
+</section>
+<section id="cityView" style="display:none">
+  <div class="cityhead"><h2 id="cityName"></h2><button class="sec" id="backBtn">换城市 · Change city</button></div>
+  <div class="bar" style="margin-top:8px">
     <div><label>从 From</label><input type="date" id="vFrom"></div>
     <div><label>到 To</label><input type="date" id="vTo"></div>
   </div>
@@ -79,6 +107,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
   <h2 class="sec">这几天在这里的人 · People here</h2>
   <div class="count" id="count"></div>
   <div id="list"></div>
+</section>
   <div class="note">
     <b>隐私 · Privacy：</b>位置只显示大约 500 米的范围，不是你的精确位置；信息在你离开这个城市的第二天自动删除，你也可以随时自己删。只公开你愿意公开的内容。<br>
     Your spot is rounded to about 500 m, never your exact location. Your entry disappears the day after you leave the city, and you can remove it any time.<br>
@@ -97,8 +126,8 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
     <div class="full"><label>性别 Gender</label>
       <select id="fGender" required><option value="">请选择 · Choose</option><option value="m">男 · Male</option><option value="f">女 · Female</option><option value="x">不说 · Prefer not to say</option></select></div>
     <div class="full"><label>爱好 Interests</label><input id="fHob" maxlength="80" placeholder="徒步、拍照、美食、咖啡… hiking, photos, food…"></div>
-    <div class="full"><label>想找人做什么 What I'd like to do</label><textarea id="fWant" maxlength="120" placeholder="明天上午去蒙塞拉特山，找人一起拼车 · Monserrate tomorrow morning, share a ride?"></textarea></div>
-    <div class="full"><label>联系方式 Contact（会公开显示 shown to everyone）</label><input id="fContact" required maxlength="60" placeholder="WhatsApp +57…  /  微信 WeChat ID  /  Instagram @…"></div>
+    <div class="full"><label>想找人做什么 What I'd like to do</label><textarea id="fWant" maxlength="120" placeholder="明天上午想去爬山或逛博物馆，找人一起拼车 · Hike or a museum tomorrow morning, share a ride?"></textarea></div>
+    <div class="full"><label>联系方式 Contact（会公开显示 shown to everyone）</label><input id="fContact" required maxlength="60" placeholder="WhatsApp +…  /  微信 WeChat ID  /  Instagram @…"></div>
     <div class="full"><label>大概位置 Rough location</label>
       <div class="row"><button type="button" class="sec" id="gpsBtn">用我现在的位置 · Use my location</button><button type="button" class="sec" id="tapBtn">在地图上点一下 · Tap the map</button></div>
       <div class="small" id="locMsg">还没选位置 · No location yet</div></div>
@@ -110,15 +139,15 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 <dialog id="dlgI"><form class="dlg" id="formI" method="dialog">
   <h2>发起邀请 · Start an invite</h2>
   <div class="grid2">
-    <div class="full"><label>做什么 What</label><input id="iTitle" required maxlength="60" placeholder="一起半日游老城 + 黄金博物馆 · Half-day old town walk"></div>
+    <div class="full"><label>做什么 What</label><input id="iTitle" required maxlength="60" placeholder="一起半日游老城 · Half-day old town walk"></div>
     <div><label>日期 Date</label><input type="date" id="iDay" required></div>
     <div><label>时间 Time</label><input id="iTime" maxlength="20" placeholder="上午 9:30 · 9:30 am"></div>
     <div class="full"><label>城市 City</label><input id="iCity" required maxlength="40"></div>
-    <div class="full"><label>集合地点 Meeting place（选公共场所 public place）</label><input id="iPlace" maxlength="80" placeholder="玻利瓦尔广场 · Plaza de Bolívar"></div>
+    <div class="full"><label>集合地点 Meeting place（选公共场所 public place）</label><input id="iPlace" maxlength="80" placeholder="主广场 · Main square"></div>
     <div class="full"><label>说明 Details（可不填 optional）</label><textarea id="iDetail" maxlength="200" placeholder="AA 拼车，走路为主 · Split the taxi, mostly walking"></textarea></div>
     <div><label>总人数上限 Max people（含你 incl. you）</label><input id="iMax" type="number" min="2" max="50" inputmode="numeric" placeholder="4"></div>
     <div><label>你的昵称 Your nickname</label><input id="iNick" required maxlength="20"></div>
-    <div class="full"><label>联系方式 Contact（会公开显示 shown to everyone）</label><input id="iContact" required maxlength="60" placeholder="WhatsApp +57… / 微信 WeChat"></div>
+    <div class="full"><label>联系方式 Contact（会公开显示 shown to everyone）</label><input id="iContact" required maxlength="60" placeholder="WhatsApp +… / 微信 WeChat"></div>
     <div class="full"><button type="button" class="sec" id="iTapBtn">在地图上标集合点（可选）· Pin on map (optional)</button>
       <div class="small" id="iLocMsg"></div></div>
   </div>
@@ -142,16 +171,11 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 <script>
 const SB = 'https://yfiglrmgxttthuaslqeq.supabase.co';
 const KEY = 'sb_publishable_qnM7YAKUokN5qXQxg4RVPg_Ba5YQwnk';
-const CITIES = {
-  'Bogotá':[4.65,-74.08], 'Medellín':[6.247,-75.575], 'Cartagena':[10.40,-75.51], 'Manaus':[-3.10,-60.02],
-  'Rio de Janeiro':[-22.93,-43.20], 'São Paulo':[-23.56,-46.64], 'Lima':[-12.06,-77.04], 'Cusco':[-13.53,-71.97],
-  'Mexico City':[19.43,-99.13], 'Vancouver':[49.27,-123.12]
-};
-const OTHER = '__other';
+const CITIES = {}; // 城市中心点缓存
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fold = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-function canonCity(s){ const f = fold(s); for (const c of Object.keys(CITIES)) if (fold(c) === f) return c; for (const c of Object.keys(extraCities)) if (fold(c) === f) return c; return String(s||'').trim(); }
+function canonCity(s){ const f = fold(s).replace(/[^a-z0-9\u4e00-\u9fff]/g,''); for (const c of known) if (fold(c.city).replace(/[^a-z0-9\u4e00-\u9fff]/g,'') === f) return c.city; return String(s||'').trim().replace(/\s+/g,' '); }
 const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); };
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 const GN = {m:'男 M', f:'女 F', x:'—'};
@@ -167,46 +191,69 @@ const CID = localStorage.getItem('bd_cid') || (() => { const c = Math.random().t
 const store = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; } };
 const myInv = () => store('bd_inv'), myJoins = () => store('bd_joins');
 const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2,'0')).join('');
-function loadStats(){ rpc('bd_stats', {}).then(j => { if (!j) return; $('stats').textContent = `已有 ${j.visitors} 人打开过这个网站（24 小时内 ${j.visitors_today} 人）· ${j.sharers} 人分享过自己的信息 · ${j.visitors} visitors, ${j.sharers} shared`; }).catch(()=>{}); }
+function loadStats(){ rpc('bd_stats', {}).then(j => { if (!j) return;
+  const t = `已有 ${j.visitors} 人打开过这个网站（24 小时内 ${j.visitors_today} 人）· ${j.sharers} 人分享过自己的信息 · ${j.visitors} visitors, ${j.sharers} shared`;
+  $('stats').textContent = t;
+  $('homeStats').innerHTML = `现在 <b>${j.cities || 0}</b> 个城市有 <b>${j.on_map}</b> 人在地图上，<b>${j.invites}</b> 个活动邀请 · ${j.on_map} travelers in ${j.cities || 0} cities, ${j.invites} invites<br><span class="small">${esc(t)}</span>`;
+}).catch(()=>{}); }
 rpc('bd_hit', {p_cid: CID}).catch(()=>{}).finally(loadStats);
 const mine = () => { try { return JSON.parse(localStorage.getItem('bd_mine') || '[]'); } catch(e) { return []; } };
 const setMine = a => localStorage.setItem('bd_mine', JSON.stringify(a));
 
-// ---------- 城市和日期 ----------
-let extraCities = {};
+// ---------- 首页和城市 ----------
+let known = [];   // 现在有人的城市 [{city, people, invites, first_day, last_day, lat, lng}]
 const today = new Date();
 const qs = new URLSearchParams(location.search);
-let curCity = canonCity(qs.get('city') || localStorage.getItem('bd_city') || 'Bogotá');
+let curCity = qs.get('city') ? String(qs.get('city')).trim() : '';
 $('vFrom').value = qs.get('from') || iso(today);
 $('vTo').value = qs.get('to') || iso(addDays(today, 3));
 
-function fillCities(){
-  const names = [...new Set([...Object.keys(CITIES), ...Object.keys(extraCities), curCity])];
-  $('city').innerHTML = names.map(c => `<option value="${esc(c)}">${esc(c)}${extraCities[c] ? ' · ' + extraCities[c] + ' 人' : ''}</option>`).join('') + `<option value="${OTHER}">其他城市 · Other…</option>`;
-  $('city').value = curCity;
+function loadCities(){
+  return rpc('bd_cities', {}).then(rows => {
+    known = rows || [];
+    $('cityList').innerHTML = known.map(c => `<option value="${esc(c.city)}">`).join('');
+    $('cityItems').innerHTML = known.length ? known.map((c, i) => `<div class="cityitem" data-i="${i}"><b>${esc(c.city)}</b><span>${c.people} 人 · ${c.invites} 个邀请<br>${c.first_day ? fmtD(c.first_day) + '–' + fmtD(c.last_day) : ''}</span></div>`).join('')
+      : '<div class="count">还没有人，搜一个城市，第一个上地图吧 · No one yet, be the first</div>';
+    document.querySelectorAll('.cityitem').forEach(el => el.onclick = () => openCity(known[+el.dataset.i].city, true));
+  }).catch(e => { $('cityItems').innerHTML = '<div class="count">没连上，稍后再试 · Could not load</div>'; });
 }
-fillCities();
-rpc('bd_cities', {}).then(rows => { (rows||[]).forEach(r => { extraCities[canonCity(r.city)] = r.n; }); fillCities(); }).catch(()=>{});
-
-$('city').onchange = () => {
-  if ($('city').value === OTHER) { $('cityOther').style.display = 'block'; $('cityOther').focus(); return; }
-  $('cityOther').style.display = 'none'; curCity = $('city').value; centerCity(); load();
-};
-$('cityOther').onchange = () => { const v = canonCity($('cityOther').value); if (!v) return; curCity = v; fillCities(); $('cityOther').style.display='none'; centerCity(true); load(); };
+function showHome(push){
+  curCity = ''; $('cityView').style.display = 'none'; $('home').style.display = 'block';
+  if (push) history.pushState({}, '', location.pathname);
+  document.title = '旅行搭子地图 · Travel Buddy Map';
+  const last = localStorage.getItem('bd_city');
+  $('lastCity').innerHTML = last ? `<div class="cityitem" id="lastItem"><b>${esc(last)}</b><span>上次看的城市 · Last viewed</span></div>` : '';
+  if (last) $('lastItem').onclick = () => openCity(last, true);
+  loadCities(); loadStats();
+}
+function openCity(name, push){
+  const c = canonCity(name); if (!c) return;
+  curCity = c; $('home').style.display = 'none'; $('cityView').style.display = 'block';
+  $('cityName').textContent = c; document.title = c + ' · 旅行搭子 Travel Buddies';
+  localStorage.setItem('bd_city', c);
+  if (push) history.pushState({}, '', location.pathname + '?city=' + encodeURIComponent(c));
+  setTimeout(() => map.invalidateSize(), 50);
+  centerCity(true); load();
+}
+const showCityName = () => { $('cityName').textContent = curCity; };
+$('goBtn').onclick = () => { const v = $('q').value.trim(); if (v) openCity(v, true); };
+$('q').onkeydown = e => { if (e.key === 'Enter') $('goBtn').onclick(); };
+$('backBtn').onclick = () => showHome(true);
+window.onpopstate = () => { const c = new URLSearchParams(location.search).get('city'); if (c) openCity(c, false); else showHome(false); };
 $('vFrom').onchange = $('vTo').onchange = () => { if ($('vTo').value < $('vFrom').value) $('vTo').value = $('vFrom').value; load(); };
 
 // ---------- 地图 ----------
-const map = L.map('map', {zoomControl:true}).setView(CITIES['Bogotá'], 12);
+const map = L.map('map', {zoomControl:true}).setView([20, 0], 2);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'&copy; OpenStreetMap'}).addTo(map);
 const layer = L.layerGroup().addTo(map);
 let me = null, meMarker = null, people = [];
 function centerCity(geocode){
-  localStorage.setItem('bd_city', curCity);
+  const k = known.find(x => fold(x.city) === fold(curCity) && x.lat != null);
+  if (k) { map.setView([k.lat, k.lng], 12); return; }
   if (CITIES[curCity]) { map.setView(CITIES[curCity], 12); return; }
   if (geocode) fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(curCity))
     .then(r => r.json()).then(a => { if (a && a[0]) { CITIES[curCity] = [+a[0].lat, +a[0].lon]; map.setView(CITIES[curCity], 12); } }).catch(()=>{});
 }
-centerCity(true);
 
 // 同一个 500 米格子里的人稍微错开，免得叠在一起
 function spread(p){ let h = 0; for (const ch of p.id) h = (h*31 + ch.charCodeAt(0)) >>> 0; const a = (h % 360) * Math.PI/180, r = 0.0006 + (h % 7) * 0.00025; return [p.lat + r*Math.sin(a), p.lng + r*Math.cos(a)]; }
@@ -275,8 +322,8 @@ async function load(){
   }
   catch(e){ $('count').textContent = '没连上，稍后再试 · Could not load: ' + e.message; }
 }
-load();
-setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) load(); }, 60000);
+loadCities().finally(() => { if (curCity) openCity(curCity, false); else showHome(false); });
+setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]') && curCity) load(); }, 60000);
 
 // 看地图时可选显示我自己大概在哪（只在本机，不上传）
 if (navigator.geolocation && navigator.permissions) navigator.permissions.query({name:'geolocation'}).then(s => { if (s.state === 'granted') navigator.geolocation.getCurrentPosition(p => { me = [p.coords.latitude, p.coords.longitude]; render(); }); }).catch(()=>{});
@@ -330,7 +377,7 @@ $('form').onsubmit = async ev => {
     setMine([...mine(), {id, token, city, to: t}]);
     localStorage.setItem('bd_last', JSON.stringify({fNick:$('fNick').value, fAge:$('fAge').value, fGender:$('fGender').value, fHob:$('fHob').value, fContact:$('fContact').value}));
     $('dlg').close(); if (meMarker) { meMarker.remove(); meMarker = null; }
-    curCity = city; fillCities(); centerCity(true); await load();
+    if (fold(city) !== fold(curCity)) openCity(city, true); else await load();
   } catch(e) { $('fErr').textContent = '没发出去 · Could not post: ' + e.message; }
   finally { $('saveBtn').disabled = false; }
 };
@@ -359,7 +406,7 @@ $('formI').onsubmit = async ev => {
       p_nick: $('iNick').value, p_contact: $('iContact').value, p_lat: iPick ? iPick[0] : null, p_lng: iPick ? iPick[1] : null, p_token: token});
     localStorage.setItem('bd_inv', JSON.stringify([...myInv(), {id, token}]));
     $('dlgI').close(); $('formI').reset(); iPick = null; $('iLocMsg').textContent = ''; if (meMarker) { meMarker.remove(); meMarker = null; }
-    curCity = city; fillCities(); centerCity(true); await load();
+    if (fold(city) !== fold(curCity)) openCity(city, true); else await load();
   } catch(e) { $('iErr').textContent = '没发出去 · Could not post: ' + e.message; }
   finally { $('iSave').disabled = false; }
 };
@@ -393,8 +440,8 @@ async function leave(jid){
   catch(e){ alert('没退出 · Could not leave: ' + e.message); }
 }
 $('shareBtn').onclick = async () => {
-  const url = location.origin + location.pathname + '?city=' + encodeURIComponent(curCity);
-  const text = `${curCity} 旅行搭子地图 · Travel buddies in ${curCity}`;
+  const url = location.origin + location.pathname + (curCity ? '?city=' + encodeURIComponent(curCity) : '');
+  const text = curCity ? `${curCity} 旅行搭子地图 · Travel buddies in ${curCity}` : '旅行搭子地图 · Travel Buddy Map';
   try { if (navigator.share) { await navigator.share({title:text, text, url}); return; } } catch(e) { return; }
   try { await navigator.clipboard.writeText(url); alert('链接已复制 · Link copied\n' + url); } catch(e) { prompt('复制这个链接 · Copy this link', url); }
 };
