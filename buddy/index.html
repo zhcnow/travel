@@ -111,8 +111,10 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 <section id="cityView" style="display:none">
   <div class="cityhead"><h2 id="cityName"></h2><button class="sec" id="backBtn">换城市 · Change city</button></div>
   <div class="bar" style="margin-top:8px">
+    <div class="full small" style="margin-bottom:-2px">只看某几天？选日期；不选就显示所有还没离开的人 · Pick dates to filter, or leave empty to see everyone still to come</div>
     <div><label>从 From</label><input type="date" id="vFrom"></div>
     <div><label>到 To</label><input type="date" id="vTo"></div>
+    <div class="full" id="clearDatesWrap" style="display:none"><button type="button" class="sec" id="clearDates" style="width:100%;padding:7px">显示全部日期 · Show all dates</button></div>
   </div>
   <div class="hero" id="hero">加载中 · Loading…</div>
   <div id="map"></div>
@@ -195,7 +197,13 @@ const CITIES = {}; // 城市中心点缓存
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fold = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-function canonCity(s){ const f = fold(s).replace(/[^a-z0-9\u4e00-\u9fff]/g,''); for (const c of known) if (fold(c.city).replace(/[^a-z0-9\u4e00-\u9fff]/g,'') === f) return c.city; return String(s||'').trim().replace(/\s+/g,' '); }
+const ALIAS = {'Bogotá':['波哥大','bogota'], 'Iguazú':['伊瓜苏','伊瓜苏瀑布','iguazu','iguacu','fozdoiguacu','fozdoiguazu','puertoiguazu','cataratasdeliguazu'],
+  'Buenos Aires':['布宜诺斯艾利斯','布宜诺斯','buenosaires','bsas','caba'], 'Manaus':['玛瑙斯','manaos'], 'Rio de Janeiro':['里约','里约热内卢','rio'],
+  'São Paulo':['圣保罗','saopaulo'], 'Lima':['利马'], 'Cusco':['库斯科','cuzco'], 'Mexico City':['墨西哥城','cdmx','ciudaddemexico','mexicocity'],
+  'Medellín':['麦德林','medellin'], 'Cartagena':['卡塔赫纳'], 'Montevideo':['蒙得维的亚'], 'Colonia del Sacramento':['科洛尼亚','colonia']};
+const ckey = s => fold(s).replace(/[^a-z0-9\u4e00-\u9fff]/g,'');
+function canonCity(s){ const f = ckey(s); for (const [c, al] of Object.entries(ALIAS)) if (ckey(c) === f || al.includes(f)) return c;
+  for (const c of known) if (fold(c.city).replace(/[^a-z0-9\u4e00-\u9fff]/g,'') === f) return c.city; return String(s||'').trim().replace(/\s+/g,' '); }
 const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); };
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 const GN = {m:'男 M', f:'女 F', x:'—'};
@@ -228,8 +236,11 @@ let known = [];   // 现在有人的城市 [{city, people, invites, first_day, l
 const today = new Date();
 const qs = new URLSearchParams(location.search);
 let curCity = qs.get('city') ? String(qs.get('city')).trim() : '';
-$('vFrom').value = qs.get('from') || iso(today);
-$('vTo').value = qs.get('to') || iso(addDays(today, 3));
+$('vFrom').value = qs.get('from') || '';
+$('vTo').value = qs.get('to') || '';
+const range = () => { const f = $('vFrom').value, t = $('vTo').value;
+  if (!f && !t) return {zh: '所有日期', en: 'all upcoming dates'};
+  return {zh: (f ? fmtD(f) : '…') + '–' + (t ? fmtD(t) : '…'), en: (f ? fmtD(f) : '…') + '–' + (t ? fmtD(t) : '…')}; };
 
 function loadCities(){
   return rpc('bd_cities', {}).then(rows => {
@@ -263,7 +274,8 @@ $('goBtn').onclick = () => { const v = $('q').value.trim(); if (v) openCity(v, t
 $('q').onkeydown = e => { if (e.key === 'Enter') $('goBtn').onclick(); };
 $('backBtn').onclick = () => showHome(true);
 window.onpopstate = () => { const c = new URLSearchParams(location.search).get('city'); if (c) openCity(c, false); else showHome(false); };
-$('vFrom').onchange = $('vTo').onchange = () => { if ($('vTo').value < $('vFrom').value) $('vTo').value = $('vFrom').value; load(); };
+$('vFrom').onchange = $('vTo').onchange = () => { if ($('vFrom').value && $('vTo').value && $('vTo').value < $('vFrom').value) $('vTo').value = $('vFrom').value; load(); };
+$('clearDates').onclick = () => { $('vFrom').value = ''; $('vTo').value = ''; load(); };
 
 // ---------- 地图 ----------
 const map = L.map('map', {zoomControl:true}).setView([20, 0], 2);
@@ -299,9 +311,11 @@ function cardHTML(p, isMine){
     ${isMine ? `<div style="margin-top:6px"><button class="danger" onclick="removeMine('${p.id}')">删除我的信息 · Remove me</button></div>` : ''}`;
 }
 let invites = [];
+const filtered = () => !!($('vFrom').value || $('vTo').value);
+function hereZh(){ return filtered() ? `${range().zh} 在 ${esc(curCity)} 的` : `接下来会在 ${esc(curCity)} 的（还没离开）`; }
+function hereEn(){ return filtered() ? `in ${esc(curCity)} on ${range().en}` : `coming to ${esc(curCity)} (not yet left)`; }
 function heroHTML(){
-  const f = fmtD($('vFrom').value), t = fmtD($('vTo').value);
-  return `${esc(curCity)} · ${f}–${t}：<b>${people.length}</b> 人和你同期在这里，<b>${invites.length}</b> 个活动邀请<br><span style="font-size:13px;opacity:.85">${people.length} people here on your dates · ${invites.length} invites</span>`;
+  return `${hereZh()}：<b>${people.length}</b> 人，<b>${invites.length}</b> 个活动邀请<br><span style="font-size:13px;opacity:.85">${people.length} people ${hereEn()} · ${invites.length} invites</span>`;
 }
 function invHTML(v){
   const host = myInv().find(x => x.id === v.id);
@@ -322,26 +336,27 @@ function render(){
   layer.clearLayers();
   $('hero').innerHTML = heroHTML();
   $('sHere').style.display = 'block';
-  $('sHere').innerHTML = `${esc(curCity)} ${fmtD($('vFrom').value)}–${fmtD($('vTo').value)}：<b>${people.length}</b> 人和你同期在这里 · <b>${invites.length}</b> 个邀请<br><span style="font-size:12px;color:#585d61">${people.length} here on your dates · ${invites.length} invites</span>`;
+  $('sHere').innerHTML = `${hereZh()}：<b>${people.length}</b> 人 · <b>${invites.length}</b> 个邀请<br><span style="font-size:12px;color:#585d61">${people.length} people ${hereEn()} · ${invites.length} invites</span>`;
+  $('clearDatesWrap').style.display = filtered() ? 'block' : 'none';
   invites.forEach(v => { if (v.lat == null) return;
     L.marker([v.lat, v.lng], {icon: L.divIcon({className:'', html:'<div style="background:#e0763a;color:#fff;border:2px solid #fff;border-radius:8px;padding:1px 5px;font-size:13px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.4)">★</div>', iconSize:[24,22]})})
       .bindPopup(`<div style="min-width:200px">${invHTML(v)}</div>`, {maxWidth:270}).addTo(layer); });
   $('invList').innerHTML = invites.length ? invites.map(v => `<div class="card inv">${invHTML(v)}</div>`).join('') : '<div class="count">这段日期还没有邀请，发起一个吧 · No invites yet, start one</div>';
   const myIds = new Set(mine().map(m => m.id));
   const arr = people.slice();
-  if (me) arr.sort((a,b) => km(me,[a.lat,a.lng]) - km(me,[b.lat,b.lng]));
+  arr.sort((a,b) => a.date_from.localeCompare(b.date_from) || (me ? km(me,[a.lat,a.lng]) - km(me,[b.lat,b.lng]) : 0));
   arr.forEach(p => {
     const isMine = myIds.has(p.id);
     L.circleMarker(spread(p), {radius: isMine ? 11 : 9, color:'#fff', weight:2, fillColor: GC[p.gender], fillOpacity:.9})
       .bindPopup(`<div style="min-width:190px">${cardHTML(p, isMine)}</div>`, {maxWidth:260}).addTo(layer);
   });
-  $('count').textContent = people.length ? `${curCity} · ${fmtD($('vFrom').value)}–${fmtD($('vTo').value)} 有 ${people.length} 人 · ${people.length} people` : `${curCity} 这段日期还没有人，第一个上地图吧 · No one yet, be the first`;
+  $('count').textContent = people.length ? `${people.length} 人，按到达日期排 · ${people.length} people, by arrival date` : `${curCity} ${filtered() ? '这段日期' : ''}还没有人，第一个上地图吧 · No one yet, be the first`;
   $('list').innerHTML = arr.map(p => `<div class="card ${myIds.has(p.id) ? 'mine' : ''}">${cardHTML(p, myIds.has(p.id))}</div>`).join('');
 }
 async function load(){
   $('count').textContent = '加载中 · Loading…';
   try {
-    const a = {p_city: curCity, p_from: $('vFrom').value, p_to: $('vTo').value};
+    const a = {p_city: curCity, p_from: $('vFrom').value || null, p_to: $('vTo').value || null};
     [people, invites] = await Promise.all([rpc('bd_list', a), rpc('bd_invites_list', a)]);
     people = people || []; invites = invites || []; render(); loadStats();
   }
@@ -362,7 +377,7 @@ function setPick(lat, lng, how){
   $('locMsg').textContent = (how === 'gps' ? '已用你的位置（只取大概范围）' : '已选地图上的点（只取大概范围）') + ' · Rough location set';
 }
 $('addBtn').onclick = () => {
-  $('fCity').value = curCity; $('fFrom').value = $('vFrom').value; $('fTo').value = $('vTo').value;
+  $('fCity').value = curCity; $('fFrom').value = $('vFrom').value || iso(new Date()); $('fTo').value = $('vTo').value || iso(addDays(new Date(), 3));
   const last = JSON.parse(localStorage.getItem('bd_last') || '{}');
   ['fNick','fAge','fGender','fHob','fContact'].forEach(k => { if (last[k] && !$(k).value) $(k).value = last[k]; });
   $('fErr').textContent = ''; $('dlg').showModal();
@@ -414,7 +429,7 @@ async function removeMine(id){
 }
 $('invBtn').onclick = () => {
   const last = JSON.parse(localStorage.getItem('bd_last') || '{}');
-  $('iCity').value = curCity; if (!$('iDay').value) $('iDay').value = $('vFrom').value;
+  $('iCity').value = curCity; if (!$('iDay').value) $('iDay').value = $('vFrom').value || iso(new Date());
   if (!$('iNick').value) $('iNick').value = last.fNick || ''; if (!$('iContact').value) $('iContact').value = last.fContact || '';
   $('iErr').textContent = ''; $('dlgI').showModal();
 };
