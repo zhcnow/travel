@@ -148,14 +148,14 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 </div>
 <div class="bar" id="pFilter" style="display:none">
   <div class="full small">城市和日期都可以不填，不填就是不限 · Leave blank for any</div>
-  <div class="full"><label>城市 City（不选就是所有城市 · optional）</label><input id="ffCity" class="picker" readonly placeholder="所有城市 · All cities ▾"></div>
+  <div class="full"><label>城市 City（不选就是所有城市 · optional）</label><input id="ffCity" class="picker" readonly placeholder="所有城市 · All cities"></div>
   <div><label>从 From</label><input type="date" id="ffFrom"></div>
   <div><label>到 To</label><input type="date" id="ffTo"></div>
   <div class="full"><button type="button" class="pri" id="ffGo" style="width:100%">查找 · Search</button></div>
 </div>
 <div class="bar" id="pOverlap" style="display:none">
   <div class="full small">填你自己的行程，只显示同一城市、和你日期有重叠的人 · Your own trip; shows people whose dates overlap yours</div>
-  <div class="full"><label>我去的城市 My city</label><input id="ovCity" class="picker" readonly placeholder="点这里选城市 · Pick a city ▾"></div>
+  <div class="full"><label>我去的城市 My city</label><input id="ovCity" class="picker" readonly placeholder="点这里选城市 · Pick a city"></div>
   <div><label>我到达 I arrive</label><input type="date" id="ovFrom"></div>
   <div><label>我离开 I leave</label><input type="date" id="ovTo"></div>
   <div class="full"><button type="button" class="pri" id="ovGo" style="width:100%">查找和我同期的人 · Search</button></div>
@@ -207,7 +207,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 <dialog id="dlg"><form class="dlg" id="form" method="dialog">
   <h2>上地图 · Add me</h2>
   <div class="grid2">
-    <div class="full"><label>城市 City</label><input id="fCity" class="picker" readonly placeholder="点这里选城市 · Pick a city ▾"></div>
+    <div class="full"><label>城市 City</label><input id="fCity" class="picker" readonly placeholder="点这里选城市 · Pick a city"></div>
     <div><label>到达 Arrive</label><input type="date" id="fFrom" required></div>
     <div><label>离开 Leave</label><input type="date" id="fTo" required></div>
     <div><label>昵称 Nickname</label><input id="fNick" required maxlength="20"></div>
@@ -231,7 +231,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
     <div class="full"><label>做什么 What</label><input id="iTitle" required maxlength="60" placeholder="一起半日游老城 · Half-day old town walk"></div>
     <div><label>日期 Date</label><input type="date" id="iDay" required></div>
     <div><label>时间 Time</label><input id="iTime" maxlength="20" placeholder="上午 9:30 · 9:30 am"></div>
-    <div class="full"><label>城市 City</label><input id="iCity" class="picker" readonly placeholder="点这里选城市 · Pick a city ▾"></div>
+    <div class="full"><label>城市 City</label><input id="iCity" class="picker" readonly placeholder="点这里选城市 · Pick a city"></div>
     <div class="full"><label>集合地点 Meeting place（选公共场所 public place）</label><input id="iPlace" maxlength="80" placeholder="主广场 · Main square"></div>
     <div class="full"><label>说明 Details（可不填 optional）</label><textarea id="iDetail" maxlength="200" placeholder="AA 拼车，走路为主 · Split the taxi, mostly walking"></textarea></div>
     <div><label>总人数上限 Max people（含你 incl. you）</label><input id="iMax" type="number" min="2" max="50" inputmode="numeric" placeholder="4"></div>
