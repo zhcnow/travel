@@ -93,6 +93,9 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 .chip{background:#eef3f4;color:#0e4b5a;border:2px solid #cfdde0;border-radius:99px;padding:6px 12px;font-size:15px;font-weight:600}
 .chip small{font-weight:400;color:#585d61;margin-left:3px}
 .chip.on{background:#0e4b5a;color:#fff;border-color:#0e4b5a}.chip.on small{color:#cfe}
+.hintbig{background:#fff3b0;border:2px solid #e0b100;color:#5a4300!important;font-size:17px!important;font-weight:700;border-radius:10px;padding:10px!important}
+.fb{background:#fff;border:1px solid #e0dad0;border-radius:12px;padding:12px 14px;margin:12px 0}
+.fb textarea{min-height:70px}
 .city-tag{display:inline-block;background:#0e4b5a;color:#fff;font-size:12px;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
 @media (max-width:380px){.sgrid b{font-size:24px}}
 </style>
@@ -166,6 +169,14 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
     <li>看到合适的人就直接联系，或发起、报名一起玩的邀请 · Contact people directly, or start or join an outing</li>
   </ol>
 </div>
+<div class="fb" id="fb">
+  <b>💬 建议反馈 · Suggestions</b>
+  <div class="small" style="margin:2px 0 6px">哪里不好用、想要什么功能，都可以写，我们会看并改进 · Tell us what to improve</div>
+  <textarea id="fbMsg" maxlength="1000" placeholder="你的建议 · Your suggestion"></textarea>
+  <input id="fbContact" maxlength="120" placeholder="联系方式（可不填，只有我们能看到）· Contact (optional, private)" style="margin-top:6px">
+  <div class="err" id="fbErr"></div>
+  <button type="button" class="pri" id="fbSend" style="width:100%">提交建议 · Send</button>
+</div>
   <div class="note">
     <b>隐私 · Privacy：</b>位置只显示大约 500 米的范围，不是你的精确位置；信息在你离开这个城市的第二天自动删除，你也可以随时自己删。只公开你愿意公开的内容。<br>
     Your spot is rounded to about 500 m, never your exact location. Your entry disappears the day after you leave the city, and you can remove it any time.<br>
@@ -228,9 +239,9 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
   <div class="sharecta"><b>转发这张图，让同路的人找到你！</b><br>发到旅行群、朋友圈、小红书、WhatsApp，人越多越容易找到搭子。别人扫码就能看到这个城市的所有人<br><span style="font-size:12px;opacity:.85">Forward this image to travel groups and social media. More people = more buddies. Scanning it opens this city's map</span></div>
   <label style="display:flex;align-items:center;gap:6px;font-size:14px;color:#1a1c1e;margin:4px 0 8px"><input type="checkbox" id="sNick" style="width:auto"> 图上加我的昵称和爱好 · Add my nickname and interests</label>
   <img id="sImg" alt="分享图 · Share image" style="width:100%;border-radius:10px;border:1px solid #e0dad0;display:block">
-  <div class="small" style="text-align:center;margin:4px 0 8px">iPhone：点“保存图片”后选“存储图像”就进相册；也可以长按图片保存 · On iPhone choose “Save Image”, or long-press the image</div>
+  <div class="small" id="sHint" style="text-align:center;margin:4px 0 8px">手机上长按图片，选“存储到照片”就进相册 · Long-press the image → Save to Photos</div>
   <button type="button" class="pri" id="sShare" style="width:100%;font-size:19px;padding:13px">📣 转发这张图 · Share now</button>
-  <div class="row" style="margin-top:8px"><button type="button" class="sec" id="sSave">保存图片 · Save image</button></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="sec" id="sSave">保存到相册 · Save to Photos</button></div>
   <div class="row" style="margin-top:8px"><button type="button" class="sec" id="sClose">以后再说 · Later</button></div>
   <div class="small" style="text-align:center;margin-top:6px">以后也能在你自己的信息卡上点“生成分享图” · You can make it again from your own card</div>
 </div></dialog>
@@ -641,7 +652,7 @@ function renderShare(){
   shareBlob = null; cv.toBlob(b => { shareBlob = b; }, 'image/png');
 }
 function openShare(e, afterPost){
-  shareEntry = e; $('sNick').checked = false;
+  shareEntry = e; $('sNick').checked = false; $('sHint').classList.remove('hintbig'); $('sHint').textContent = '手机上长按图片，选“存储到照片”就进相册 · Long-press the image → Save to Photos';
   try { renderShare(); } catch(err) { alert('生成图片失败 · Could not make the image: ' + err.message); return; }
   $('sTitle').textContent = afterPost ? '已上地图！发张图让更多人看到 · You\'re on the map! Share it' : '分享图 · Share image';
   $('dlgS').showModal(); $('dlgS').scrollTop = 0;
@@ -660,6 +671,14 @@ window.addEventListener('popstate', () => { if ($('dlgS').open) { shareHist = fa
 $('sX').onclick = () => closeShare();
 function shareMine(id){ const p = people.find(x => x.id === id); if (!p) return; map.closePopup(); openShare(p, false); }
 $('sNick').onchange = renderShare;
+$('fbSend').onclick = async () => {
+  const m = $('fbMsg').value.trim(); if (m.length < 2) { $('fbErr').textContent = '先写点建议 · Please write something'; return; }
+  $('fbSend').disabled = true; $('fbErr').textContent = '';
+  try { await rpc('site_feedback_add', {p_page: 'buddy', p_message: m, p_contact: $('fbContact').value.trim() || null});
+    $('fbMsg').value = ''; $('fbContact').value = ''; toast('收到了，谢谢你的建议！· Thanks!'); }
+  catch(e) { $('fbErr').textContent = '没发出去，请再试 · Could not send: ' + e.message; }
+  finally { $('fbSend').disabled = false; }
+};
 // 预览用：?sharepreview=1&city=…&from=…&to=… 直接打开分享图（不需要上地图，不显示昵称）
 if (qs.get('sharepreview') && qs.get('city') && /^\d{4}-\d\d-\d\d$/.test(qs.get('from') || '') && /^\d{4}-\d\d-\d\d$/.test(qs.get('to') || ''))
   setTimeout(() => openShare({city: canonCity(qs.get('city')), date_from: qs.get('from'), date_to: qs.get('to')}, false), 800);
@@ -674,22 +693,23 @@ $('pushCta').onclick = async () => {
 $('sClose').onclick = () => closeShare();
 const shareName = () => 'travel-buddy-' + ckey(shareEntry.city) + '.png';
 function downloadImg(){ const a = document.createElement('a'); a.href = $('sImg').src; a.download = shareName(); document.body.appendChild(a); a.click(); a.remove(); }
-const isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-$('sSave').onclick = async () => {
-  if (isPhone && shareBlob && navigator.canShare) {
-    const file = new File([shareBlob], shareName(), {type:'image/png'});
-    if (navigator.canShare({files:[file]})) {
-      try { await navigator.share({files:[file]}); closeShare('已保存 · Saved'); } catch(err) { if (!(err && err.name === 'AbortError')) { downloadImg(); closeShare('已保存 · Saved'); } }
-      return;
-    }
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// iPhone 网页不能直接写进相册：最稳的是长按图片 → “存储到照片”。所以点保存时把提示放大，滚到图片上
+$('sSave').onclick = () => {
+  if (isIOS) {
+    $('sHint').innerHTML = '👇 iPhone：<u>长按上面的图片</u>，选 <b>“存储到照片”</b>，就保存到相册了<br><span style="font-weight:400;font-size:13px">Long-press the image above and choose “Save to Photos”</span>';
+    $('sHint').classList.add('hintbig');
+    $('sImg').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
   }
-  downloadImg(); closeShare('已保存，可以在下载或相册里找到 · Saved');
+  downloadImg(); closeShare('图片已下载，在相册或“下载”里能找到 · Image downloaded');
 };
+$('sImg').addEventListener('contextmenu', () => { if ($('sHint').classList.contains('hintbig')) setTimeout(() => toast('选“存储到照片”就进相册 · Choose Save to Photos'), 300); });
 $('sShare').onclick = async () => {
   const url = location.origin + location.pathname + '?city=' + encodeURIComponent(shareEntry.city);
   const text = `我${monthZh(shareEntry.date_from, shareEntry.date_to)}在${zhCity(shareEntry.city) || shareEntry.city}，找搭子！${zhD(shareEntry.date_from, shareEntry.date_to)} · ${url}`;
   try {
-    if (shareBlob && navigator.canShare) { const file = new File([shareBlob], shareName(), {type:'image/png'}); if (navigator.canShare({files:[file]})) { await navigator.share({files:[file], text}); closeShare('已转发，谢谢！· Shared, thanks!'); return; } }
+    if (shareBlob && navigator.canShare) { const file = new File([shareBlob], shareName(), {type:'image/png'}); if (navigator.canShare({files:[file]})) { await navigator.share({files:[file]}); closeShare('完成，谢谢转发！· Done, thanks!'); return; } }
     if (navigator.share) { await navigator.share({text, url}); closeShare('已转发，谢谢！· Shared, thanks!'); return; }
   } catch(err) { if (err && err.name === 'AbortError') return; }
   downloadImg(); closeShare('这台设备不能直接分享，图片已保存，可以自己发出去 · Image saved, share it from your photos');
