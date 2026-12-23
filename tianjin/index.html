@@ -172,4 +172,16 @@ render();if(ls("tjloc")==="yes")start();
 }catch(err){}
 })();
 </script>
+<div id="fbx"><style>#fbx{max-width:760px;margin:24px auto 90px;padding:16px 14px;font:16px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;box-sizing:border-box}
+#fbx .in{background:#fff;border:1px solid #e0dad0;border-radius:14px;padding:16px;color:#1a1c1e}#fbx h2{margin:0 0 4px;font-size:22px;color:#0e4b5a}
+#fbx p{margin:0 0 8px;color:#5b6064;font-size:15px}#fbx textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid #c9c4b8;background:#fff;color:#1a1c1e}
+#fbx .r{display:flex;gap:12px;align-items:center;margin-top:8px}#fbx button{font:inherit;font-weight:700;background:#0e4b5a;color:#fff;border:0;border-radius:999px;padding:10px 20px}#fbx button:disabled{opacity:.5}
+@media (prefers-color-scheme:dark){#fbx .in{background:#1b2125;border-color:#3a4247;color:#eceae5}#fbx h2{color:#9fd3df}#fbx p{color:#a8adb0}#fbx textarea{background:#11171a;color:#eceae5;border-color:#3a4247}#fbx button{background:#2a7f93}}</style>
+<div class="in"><h2>建议反馈</h2><p>哪里写错了、缺什么、想加什么，直接写在这里。不用留名字。</p>
+<textarea id="fbxt" maxlength="1000" rows="4" placeholder="写下你的建议…"></textarea>
+<div class="r"><button id="fbxs" type="button">提交建议</button><span id="fbxm"></span></div></div>
+<script>(function(){var t=document.getElementById('fbxt'),b=document.getElementById('fbxs'),m=document.getElementById('fbxm');
+b.addEventListener('click',function(){var v=t.value.replace(/^\s+|\s+$/g,'');if(v.length<2){m.textContent='先写几句再提交';return}b.disabled=true;m.textContent='提交中…';
+fetch('https://yfiglrmgxttthuaslqeq.supabase.co/rest/v1/rpc/site_feedback_add',{method:'POST',headers:{'apikey':'sb_publishable_qnM7YAKUokN5qXQxg4RVPg_Ba5YQwnk','Content-Type':'application/json'},body:JSON.stringify({p_page:'travel/tianjin',p_message:v.slice(0,1000)})})
+.then(function(r){if(!r.ok)throw 0;t.value='';m.textContent='收到了，谢谢！'}).catch(function(){m.textContent='没发出去，过一会儿再试'}).then(function(){b.disabled=false})})})();</script></div>
 </body></html>
