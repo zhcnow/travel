@@ -12,7 +12,7 @@ body{margin:0;background:#f5f1ea;color:#1a1c1e;font:16px/1.5 -apple-system,"Ping
 header{background:#0e4b5a;color:#fff;padding:14px 16px 12px}
 header h1{margin:0;font-size:22px}
 header p{margin:2px 0 0;font-size:13px;opacity:.85}
-main{max-width:760px;margin:0 auto;padding:10px 12px 40px}
+main{max-width:760px;margin:0 auto;padding:10px 12px 90px}
 .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fff;border:1px solid #e0dad0;border-radius:12px;padding:10px}
 .bar .full{grid-column:1/-1}
 label{display:block;font-size:13px;color:#585d61;margin-bottom:2px}
@@ -105,6 +105,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 .ebtn.add{background:#e0763a;color:#fff}
 .flash{animation:flash 1.2s ease 1}
 @keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 5px #f2a541}}
+#fbFab{position:fixed;right:12px;bottom:16px;z-index:900;background:#0e4b5a;color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:11px 16px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
 .city-tag{display:inline-block;background:#0e4b5a;color:#fff;font-size:12px;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
 @media (max-width:380px){.sgrid b{font-size:24px}}
 </style>
@@ -112,7 +113,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 <body>
 <header>
   <h1>旅行搭子地图 · Travel Buddy Map</h1>
-  <p>一个人旅行？去哪个城市都能找搭子 · Traveling solo? Find buddies in any city</p>
+  <p>一个人旅行？去哪个城市都能找搭子 · Traveling solo? Find buddies in any city · <a href="#fb" style="color:#ffd29a;font-weight:700">💬 提建议</a></p>
 </header>
 <main>
 <div class="sbanner" id="sbanner">
@@ -261,6 +262,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
   <div class="row" style="margin-top:8px"><button type="button" class="sec" id="sClose">以后再说 · Later</button></div>
   <div class="small" style="text-align:center;margin-top:6px">以后也能在你自己的信息卡上点“生成分享图” · You can make it again from your own card</div>
 </div></dialog>
+<button type="button" id="fbFab">💬 提建议</button>
 <div id="toast"></div>
 <div id="pickmsg">点地图选一个大概位置 · Tap the map</div>
 
@@ -689,6 +691,8 @@ function shareMine(id){ const p = people.find(x => x.id === id); if (!p) return;
 $('sNick').onchange = renderShare;
 $('eFind').onclick = () => { const m = $('modes'); m.scrollIntoView({behavior:'smooth', block:'start'}); m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); };
 $('eAdd').onclick = () => $('addBtn').onclick();
+$('fbFab').onclick = () => { $('fb').scrollIntoView({behavior:'smooth', block:'center'}); $('fb').classList.remove('flash'); void $('fb').offsetWidth; $('fb').classList.add('flash'); setTimeout(() => $('fbMsg').focus({preventScroll:true}), 500); };
+document.querySelector('header a[href="#fb"]').onclick = e => { e.preventDefault(); $('fbFab').onclick(); };
 $('fbSend').onclick = async () => {
   const m = $('fbMsg').value.trim(); if (m.length < 2) { $('fbErr').textContent = '先写点建议 · Please write something'; return; }
   $('fbSend').disabled = true; $('fbErr').textContent = '';
