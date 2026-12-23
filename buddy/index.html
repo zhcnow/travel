@@ -106,6 +106,11 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 .flash{animation:flash 1.2s ease 1}
 @keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 5px #f2a541}}
 #fbFab{position:fixed;right:12px;bottom:16px;z-index:900;background:#0e4b5a;color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:11px 16px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.picker{cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%230e4b5a' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:34px;font-weight:600;color:#0e4b5a}
+.copt{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border:1px solid #e0dad0;border-radius:10px;padding:10px 12px;margin:5px 0;text-align:left;font-size:16px;color:#1a1c1e}
+.copt b{color:#0e4b5a}.copt .n{font-size:13px;color:#e0763a;font-weight:800;white-space:nowrap;margin-left:8px}
+.copt .z{font-size:13px;color:#585d61}
+.csec{font-size:13px;font-weight:800;color:#585d61;margin:10px 2px 2px}
 .city-tag{display:inline-block;background:#0e4b5a;color:#fff;font-size:12px;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
 @media (max-width:380px){.sgrid b{font-size:24px}}
 </style>
@@ -143,16 +148,14 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 </div>
 <div class="bar" id="pFilter" style="display:none">
   <div class="full small">城市和日期都可以不填，不填就是不限 · Leave blank for any</div>
-  <div class="full"><label>点一个城市 · Tap a city</label><div class="chips" id="ffChips"></div></div>
-  <div class="full"><label>或输入其他城市 City（可不填 optional）</label><input id="ffCity" list="cityList" placeholder="例如 Bogotá、伊瓜苏 · e.g. Bogotá" autocomplete="off"></div>
+  <div class="full"><label>城市 City（不选就是所有城市 · optional）</label><input id="ffCity" class="picker" readonly placeholder="所有城市 · All cities ▾"></div>
   <div><label>从 From</label><input type="date" id="ffFrom"></div>
   <div><label>到 To</label><input type="date" id="ffTo"></div>
   <div class="full"><button type="button" class="pri" id="ffGo" style="width:100%">查找 · Search</button></div>
 </div>
 <div class="bar" id="pOverlap" style="display:none">
   <div class="full small">填你自己的行程，只显示同一城市、和你日期有重叠的人 · Your own trip; shows people whose dates overlap yours</div>
-  <div class="full"><label>点你去的城市 · Tap your city</label><div class="chips" id="ovChips"></div></div>
-  <div class="full"><label>或输入其他城市 · Or type a city</label><input id="ovCity" list="cityList" placeholder="例如 Buenos Aires · e.g. Buenos Aires" autocomplete="off"></div>
+  <div class="full"><label>我去的城市 My city</label><input id="ovCity" class="picker" readonly placeholder="点这里选城市 · Pick a city ▾"></div>
   <div><label>我到达 I arrive</label><input type="date" id="ovFrom"></div>
   <div><label>我离开 I leave</label><input type="date" id="ovTo"></div>
   <div class="full"><button type="button" class="pri" id="ovGo" style="width:100%">查找和我同期的人 · Search</button></div>
@@ -204,7 +207,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 <dialog id="dlg"><form class="dlg" id="form" method="dialog">
   <h2>上地图 · Add me</h2>
   <div class="grid2">
-    <div class="full"><label>城市 City</label><div class="chips" id="fChips"></div><input id="fCity" required maxlength="40" list="cityList" placeholder="点上面的城市，或输入新城市 · Tap or type a city"></div>
+    <div class="full"><label>城市 City</label><input id="fCity" class="picker" readonly placeholder="点这里选城市 · Pick a city ▾"></div>
     <div><label>到达 Arrive</label><input type="date" id="fFrom" required></div>
     <div><label>离开 Leave</label><input type="date" id="fTo" required></div>
     <div><label>昵称 Nickname</label><input id="fNick" required maxlength="20"></div>
@@ -228,7 +231,7 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
     <div class="full"><label>做什么 What</label><input id="iTitle" required maxlength="60" placeholder="一起半日游老城 · Half-day old town walk"></div>
     <div><label>日期 Date</label><input type="date" id="iDay" required></div>
     <div><label>时间 Time</label><input id="iTime" maxlength="20" placeholder="上午 9:30 · 9:30 am"></div>
-    <div class="full"><label>城市 City</label><div class="chips" id="iChips"></div><input id="iCity" required maxlength="40" list="cityList" placeholder="点上面的城市，或输入 · Tap or type a city"></div>
+    <div class="full"><label>城市 City</label><input id="iCity" class="picker" readonly placeholder="点这里选城市 · Pick a city ▾"></div>
     <div class="full"><label>集合地点 Meeting place（选公共场所 public place）</label><input id="iPlace" maxlength="80" placeholder="主广场 · Main square"></div>
     <div class="full"><label>说明 Details（可不填 optional）</label><textarea id="iDetail" maxlength="200" placeholder="AA 拼车，走路为主 · Split the taxi, mostly walking"></textarea></div>
     <div><label>总人数上限 Max people（含你 incl. you）</label><input id="iMax" type="number" min="2" max="50" inputmode="numeric" placeholder="4"></div>
@@ -263,6 +266,11 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
   <div class="small" style="text-align:center;margin-top:6px">以后也能在你自己的信息卡上点“生成分享图” · You can make it again from your own card</div>
 </div></dialog>
 <button type="button" id="fbFab">💬 提建议</button>
+<dialog id="dlgC"><div class="dlg">
+  <div class="dhead"><h2 id="cTitle">选择城市 · Pick a city</h2><button type="button" class="xbtn" id="cX" aria-label="关闭 Close">✕</button></div>
+  <input id="cQ" placeholder="输入城市名，中文或英文 · Type a city" autocomplete="off" enterkeyhint="search" style="font-size:17px">
+  <div id="cList" style="margin-top:8px"></div>
+</div></dialog>
 <div id="toast"></div>
 <div id="pickmsg">点地图选一个大概位置 · Tap the map</div>
 
@@ -348,8 +356,6 @@ function setMode(m, run){
 document.querySelectorAll('.mgrid button').forEach(b => b.onclick = () => setMode(b.dataset.m, true));
 $('ffGo').onclick = () => { renderChips(); setMode('filter', true); };
 $('ovGo').onclick = () => setMode('overlap', true);
-['ffCity'].forEach(k => $(k).onkeydown = e => { if (e.key === 'Enter') $('ffGo').onclick(); });
-$('ovCity').onkeydown = e => { if (e.key === 'Enter') $('ovGo').onclick(); };
 $('ffFrom').onchange = $('ffTo').onchange = () => { if ($('ffFrom').value && $('ffTo').value && $('ffTo').value < $('ffFrom').value) $('ffTo').value = $('ffFrom').value; setMode('filter', true); };
 $('ovFrom').onchange = $('ovTo').onchange = () => { if ($('ovFrom').value && $('ovTo').value && $('ovTo').value < $('ovFrom').value) $('ovTo').value = $('ovFrom').value; };
 
@@ -465,7 +471,7 @@ async function load(){
     people = pp || []; invites = iv || []; total = all ? all.length : people.length;
     if (a.p_city) localStorage.setItem('bd_city', a.p_city);
     document.title = (a.p_city ? a.p_city + ' · ' : '') + '旅行搭子地图 · Travel Buddy Map';
-    render(); loadStats();
+    render(); loadStats(); loadCities();
     setTimeout(() => { map.invalidateSize(); if (a.p_city) centerCity(a.p_city); else fitAll(); }, 30);
   }
   catch(e){ $('count').textContent = '没连上，稍后再试 · Could not load: ' + e.message; }
@@ -495,7 +501,9 @@ function setPick(lat, lng, how){
   $('locMsg').textContent = (how === 'gps' ? '已用你的位置（只取大概范围）' : '已选地图上的点（只取大概范围）') + ' · Rough location set';
 }
 $('addBtn').onclick = () => {
-  $('fCity').value = curCityOf(); const ov = mode === 'overlap'; $('fFrom').value = (ov && $('ovFrom').value) || iso(new Date()); $('fTo').value = (ov && $('ovTo').value) || iso(addDays(new Date(), 3));
+  $('fCity').value = curCityOf();
+  const P = params(), d0 = P.p_from || iso(new Date()); // 筛选过日期就用筛选的日期，没有就用今天起 3 天
+  $('fFrom').value = d0; $('fTo').value = P.p_to && P.p_to >= d0 ? P.p_to : (P.p_from ? iso(addDays(new Date(P.p_from + 'T12:00'), 3)) : iso(addDays(new Date(), 3)));
   const last = JSON.parse(localStorage.getItem('bd_last') || '{}');
   ['fNick','fAge','fGender','fHob','fContact'].forEach(k => { if (last[k] && !$(k).value) $(k).value = last[k]; });
   renderChips(); $('fErr').textContent = ''; $('dlg').showModal();
@@ -522,6 +530,7 @@ map.on('click', e => {
 $('form').onsubmit = async ev => {
   ev.preventDefault();
   const f = $('fFrom').value, t = $('fTo').value;
+  if (!$('fCity').value) { $('fErr').textContent = '请先选城市 · Please pick a city'; return; }
   if (!pick) { $('fErr').textContent = '请先选一个大概位置 · Please set a rough location'; return; }
   if (t < f) { $('fErr').textContent = '离开日期要在到达之后 · Leave date must be after arrival'; return; }
   if (t < iso(addDays(new Date(), -1))) { $('fErr').textContent = '离开日期已经过了 · Leave date is in the past'; return; }
@@ -537,7 +546,7 @@ $('form').onsubmit = async ev => {
     $('dlg').close(); if (meMarker) { meMarker.remove(); meMarker = null; }
     if (mode !== 'all' && fold(city) !== fold(curCityOf())) { $('ffCity').value = city; $('ffFrom').value = ''; $('ffTo').value = ''; setMode('filter', true); } else await load();
     openShare({city, date_from: f, date_to: t, nick: $('fNick').value, hobbies: $('fHob').value}, true);
-  } catch(e) { $('fErr').textContent = '没发出去 · Could not post: ' + e.message; }
+  } catch(e) { $('fErr').textContent = /unknown_city/.test(e.message) ? '这个城市不在城市列表里，请点城市框重新选 · Please pick a real city from the list' : '没发出去 · Could not post: ' + e.message; }
   finally { $('saveBtn').disabled = false; }
 };
 async function removeMine(id){
@@ -548,7 +557,7 @@ async function removeMine(id){
 }
 $('invBtn').onclick = () => {
   const last = JSON.parse(localStorage.getItem('bd_last') || '{}');
-  $('iCity').value = curCityOf(); if (!$('iDay').value) $('iDay').value = (mode === 'overlap' && $('ovFrom').value) || iso(new Date());
+  $('iCity').value = curCityOf(); if (!$('iDay').value) $('iDay').value = params().p_from || iso(new Date());
   if (!$('iNick').value) $('iNick').value = last.fNick || ''; if (!$('iContact').value) $('iContact').value = last.fContact || '';
   renderChips(); $('iErr').textContent = ''; $('dlgI').showModal();
 };
@@ -566,7 +575,7 @@ $('formI').onsubmit = async ev => {
     localStorage.setItem('bd_inv', JSON.stringify([...myInv(), {id, token}]));
     $('dlgI').close(); $('formI').reset(); iPick = null; $('iLocMsg').textContent = ''; if (meMarker) { meMarker.remove(); meMarker = null; }
     if (mode !== 'all' && fold(city) !== fold(curCityOf())) { $('ffCity').value = city; $('ffFrom').value = ''; $('ffTo').value = ''; setMode('filter', true); } else await load();
-  } catch(e) { $('iErr').textContent = '没发出去 · Could not post: ' + e.message; }
+  } catch(e) { $('iErr').textContent = /unknown_city/.test(e.message) ? '这个城市不在城市列表里，请点城市框重新选 · Please pick a real city from the list' : '没发出去 · Could not post: ' + e.message; }
   finally { $('iSave').disabled = false; }
 };
 let joinId = null;
@@ -607,24 +616,82 @@ $('shareBtn').onclick = async () => {
 };
 
 
-// ---------- 城市点选 ----------
-function chipHTML(c, input){ const z = zhCity(c.city); const on = input && fold(canonCity($(input).value)) === fold(c.city) && $(input).value;
-  return `<button type="button" class="chip${on ? ' on' : ''}" data-c="${esc(c.city)}">${z ? esc(z) + ' ' : ''}${esc(c.city)}<small>${c.people}人</small></button>`; }
-function renderChips(){
-  const all = `<button type="button" class="chip${$('ffCity').value ? '' : ' on'}" data-c="">所有城市 · All</button>`;
-  $('ffChips').innerHTML = all + known.map(c => chipHTML(c, 'ffCity')).join('');
-  $('ovChips').innerHTML = known.map(c => chipHTML(c, 'ovCity')).join('') || '<span class="small">还没有城市，直接输入 · Type a city</span>';
-  $('fChips').innerHTML = known.map(c => chipHTML(c, 'fCity')).join('');
-  $('iChips').innerHTML = known.map(c => chipHTML(c, 'iCity')).join('');
-  $('ffChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('ffCity').value = b.dataset.c; renderChips(); setMode('filter', true); });
-  $('ovChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('ovCity').value = b.dataset.c; renderChips(); if ($('ovFrom').value && $('ovTo').value) setMode('overlap', true); else $('ovFrom').focus(); });
-  [['fChips','fCity'],['iChips','iCity']].forEach(([w, i]) => $(w).querySelectorAll('.chip').forEach(b => b.onclick = () => { $(i).value = b.dataset.c; renderChips(); }));
+// ---------- 城市下拉选择（只能选真实城市） ----------
+const ZH = {"Bogotá":"波哥大","Iguazú":"伊瓜苏","Puerto Iguazú":"伊瓜苏港","Foz do Iguaçu":"伊瓜苏市（巴西）","Buenos Aires":"布宜诺斯艾利斯","Manaus":"玛瑙斯","Rio de Janeiro":"里约热内卢","São Paulo":"圣保罗","Salvador":"萨尔瓦多","Florianópolis":"弗洛里亚诺波利斯","Lima":"利马","Cusco":"库斯科","Arequipa":"阿雷基帕","La Paz":"拉巴斯","Uyuni":"乌尤尼","Quito":"基多","Mexico City":"墨西哥城","Cancún":"坎昆","Oaxaca":"瓦哈卡","Havana":"哈瓦那","Medellín":"麦德林","Cartagena":"卡塔赫纳","Cali":"卡利","Santiago":"圣地亚哥","Valparaíso":"瓦尔帕莱索","Mendoza":"门多萨","San Carlos de Bariloche":"巴里洛切","Ushuaia":"乌斯怀亚","El Calafate":"卡拉法特","Montevideo":"蒙得维的亚","Colonia del Sacramento":"科洛尼亚","Punta del Este":"埃斯特角","Panama City":"巴拿马城",
+"New York City":"纽约","Los Angeles":"洛杉矶","San Francisco":"旧金山","Las Vegas":"拉斯维加斯","Seattle":"西雅图","Chicago":"芝加哥","Miami":"迈阿密","Honolulu":"檀香山","Boston":"波士顿","Orlando":"奥兰多","Vancouver":"温哥华","Toronto":"多伦多","Montréal":"蒙特利尔","Calgary":"卡尔加里","Banff":"班夫",
+"London":"伦敦","Paris":"巴黎","Rome":"罗马","Florence":"佛罗伦萨","Venice":"威尼斯","Milan":"米兰","Naples":"那不勒斯","Barcelona":"巴塞罗那","Madrid":"马德里","Seville":"塞维利亚","Granada":"格拉纳达","Lisbon":"里斯本","Porto":"波尔图","Amsterdam":"阿姆斯特丹","Brussels":"布鲁塞尔","Berlin":"柏林","Munich":"慕尼黑","Frankfurt am Main":"法兰克福","Prague":"布拉格","Vienna":"维也纳","Salzburg":"萨尔茨堡","Budapest":"布达佩斯","Zürich":"苏黎世","Geneva":"日内瓦","Interlaken":"因特拉肯","Nice":"尼斯","Marseille":"马赛","Edinburgh":"爱丁堡","Dublin":"都柏林","Copenhagen":"哥本哈根","Stockholm":"斯德哥尔摩","Oslo":"奥斯陆","Helsinki":"赫尔辛基","Reykjavík":"雷克雅未克","Athens":"雅典","Istanbul":"伊斯坦布尔","Dubrovnik":"杜布罗夫尼克","Moscow":"莫斯科","Saint Petersburg":"圣彼得堡","Tbilisi":"第比利斯",
+"Dubai":"迪拜","Abu Dhabi":"阿布扎比","Doha":"多哈","Cairo":"开罗","Marrakesh":"马拉喀什","Cape Town":"开普敦","Johannesburg":"约翰内斯堡","Nairobi":"内罗毕",
+"Beijing":"北京","Shanghai":"上海","Tianjin":"天津","Guangzhou":"广州","Shenzhen":"深圳","Hong Kong":"香港","Macau":"澳门","Taipei":"台北","Chengdu":"成都","Chongqing":"重庆","Xi’an":"西安","Hangzhou":"杭州","Nanjing":"南京","Suzhou":"苏州","Kunming":"昆明","Lijiang":"丽江","Dali":"大理","Xiamen":"厦门","Sanya":"三亚","Harbin":"哈尔滨","Lhasa":"拉萨","Qingdao":"青岛","Dalian":"大连","Guilin":"桂林","Changsha":"长沙","Wuhan":"武汉",
+"Tokyo":"东京","Osaka":"大阪","Kyoto":"京都","Sapporo":"札幌","Fukuoka":"福冈","Naha":"那霸（冲绳）","Seoul":"首尔","Busan":"釜山","Jeju City":"济州","Bangkok":"曼谷","Chiang Mai":"清迈","Phuket":"普吉","Pattaya":"芭提雅","Singapore":"新加坡","Kuala Lumpur":"吉隆坡","George Town":"槟城","Hanoi":"河内","Ho Chi Minh City":"胡志明市","Da Nang":"岘港","Siem Reap":"暹粒","Phnom Penh":"金边","Manila":"马尼拉","Cebu City":"宿务","Jakarta":"雅加达","Denpasar":"巴厘岛（登巴萨）","Ubud":"乌布","Kathmandu":"加德满都","New Delhi":"新德里","Mumbai":"孟买","Colombo":"科伦坡","Malé":"马累",
+"Sydney":"悉尼","Melbourne":"墨尔本","Brisbane":"布里斯班","Perth":"珀斯","Cairns":"凯恩斯","Auckland":"奥克兰","Queenstown":"皇后镇"};
+Object.entries(ALIAS).forEach(([c, al]) => { if (!ZH[c]) { const z = al.find(x => /[\u4e00-\u9fff]/.test(x)); if (z) ZH[c] = z; } });
+const ZHK = {}; Object.keys(ZH).forEach(k => ZHK[ckey(k)] = ZH[k]);
+const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) : '';
+let pickTarget = null, pickKind = 'any', pickTimer = null, pickSeq = 0;
+const knownSorted = () => known.slice().filter(c => +c.people > 0).sort((a, b) => b.people - a.people || a.city.localeCompare(b.city));
+function matchesQ(name, q){ const t = q.trim(), f = fold(t), k = ckey(t); if (!f) return true; const z = zhCity(name);
+  return fold(name).includes(f) || (k && ckey(name).includes(k)) || (z && z.includes(t)) || (ALIAS[name] || []).some(a => k && a.includes(k)); }
+function optHTML(name, cc, people){
+  const z = zhCity(name);
+  return `<button type="button" class="copt" data-c="${esc(name)}"><span>${cc ? flag(cc) + ' ' : ''}${z ? '<b>' + esc(z) + '</b> ' : ''}${z ? esc(name) : '<b>' + esc(name) + '</b>'}</span>${people ? `<span class="n">${people} 人</span>` : ''}</button>`;
 }
-['ffCity','ovCity','fCity','iCity'].forEach(k => $(k).addEventListener('input', () => renderChips()));
+function bindOpts(){ $('cList').querySelectorAll('.copt').forEach(b => b.onclick = () => pickCity(b.dataset.c)); }
+function pickCity(name){
+  const t = pickTarget; $('dlgC').close(); if (!t) return;
+  $(t).value = name;
+  if (t === 'ffCity') setMode('filter', true);
+  else if (t === 'ovCity') { if ($('ovFrom').value && $('ovTo').value) setMode('overlap', true); else { setMode('overlap', false); $('ovFrom').focus(); } }
+}
+function openCityPicker(target, kind){
+  pickTarget = target; pickKind = kind; $('cQ').value = '';
+  $('cTitle').textContent = kind === 'find' ? '看哪个城市？ · Which city?' : '你去哪个城市？ · Your city';
+  renderPicker(); $('dlgC').showModal(); $('dlgC').scrollTop = 0;
+}
+function renderPicker(){
+  const q = $('cQ').value.trim(), ks = knownSorted().filter(c => matchesQ(c.city, q));
+  let h = '';
+  if (pickKind === 'find' && !q) h += `<button type="button" class="copt" data-c=""><span><b>所有城市</b> All cities</span><span class="n">${known.reduce((n, c) => n + (+c.people || 0), 0)} 人</span></button>`;
+  if (ks.length) h += `<div class="csec">${pickKind === 'find' ? '有人的城市，人多的在前 · Cities with people' : '已经有人的城市 · Cities with people'}</div>` + ks.map(c => optHTML(c.city, '', c.people)).join('');
+  if (pickKind === 'find') { if (!ks.length) h += `<div class="count">现在还没有人在“${esc(q)}” · No one there yet</div>`; $('cList').innerHTML = h; bindOpts(); return; }
+  if (!q) h += '<div class="csec">其他城市：在上面输入名字，搜全世界的城市 · Type to search any city</div>';
+  else h += '<div id="cRemote"><div class="count">搜索中 · Searching…</div></div>';
+  $('cList').innerHTML = h; bindOpts();
+  if (q) { clearTimeout(pickTimer); pickTimer = setTimeout(() => remoteSearch(q, ks.map(c => ckey(c.city))), 250); }
+}
+async function remoteSearch(q, skip){
+  const seq = ++pickSeq, seen = new Set(skip), rows = [], fuzzy = [];
+  const add = r => { const k = ckey(r.name); if (seen.has(k)) return; seen.add(k); (r.fuzzy ? fuzzy : rows).push(r); };
+  try {
+    if (/[\u4e00-\u9fff]/.test(q)) {
+      // 中文：先查常用城市的中文名，再用地图服务把中文换成英文名，最后都要在城市表里找到才算
+      const hits = Object.entries(ZH).filter(([en, z]) => z.includes(q)).map(([en]) => en).slice(0, 6);
+      for (const en of hits) { const r = await rpc('bd_city_search', {p_q: en}) || []; const m = r.find(x => ckey(x.name) === ckey(en)) || r.find(x => !x.fuzzy); if (m) add({...m, fuzzy: false}); }
+      if (!rows.length) {
+        const a = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=en&q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => []);
+        for (const x of a || []) { const en = (x.name || String(x.display_name || '').split(',')[0]).trim(); if (!en) continue;
+          const r = await rpc('bd_city_search', {p_q: en}) || []; const m = r.find(y => ckey(y.name) === ckey(en)); if (m) add({...m, fuzzy: false}); }
+      }
+    } else (await rpc('bd_city_search', {p_q: q}) || []).forEach(add);
+  } catch(e) {}
+  if (seq !== pickSeq || !$('cRemote')) return;
+  let h = '';
+  if (rows.length) h += '<div class="csec">世界城市 · World cities</div>' + rows.map(r => optHTML(r.name, r.cc, +r.people)).join('');
+  if (fuzzy.length) h += `<div class="csec">没找到“${esc(q)}”，你是不是要找 · Did you mean</div>` + fuzzy.map(r => optHTML(r.name, r.cc, +r.people)).join('');
+  if (!rows.length && !fuzzy.length) h += `<div class="count">没找到“${esc(q)}”这个城市，换个写法试试（中文或英文）· City not found, try another spelling</div>`;
+  $('cRemote').innerHTML = h; bindOpts();
+}
+function renderChips(){}
+$('cQ').addEventListener('input', renderPicker);
+$('cX').onclick = () => $('dlgC').close();
+$('dlgC').addEventListener('click', e => { if (e.target === $('dlgC')) $('dlgC').close(); });
+$('ffCity').onclick = () => openCityPicker('ffCity', 'find');
+$('ovCity').onclick = () => openCityPicker('ovCity', 'any');
+$('fCity').onclick = () => openCityPicker('fCity', 'any');
+$('iCity').onclick = () => openCityPicker('iCity', 'any');
 
 // ---------- 分享小图：我X月在某城市，找搭子 + 二维码 ----------
 let shareEntry = null, shareBlob = null;
-function zhCity(c){ const al = ALIAS[c]; const z = al && al.find(x => /[\u4e00-\u9fff]/.test(x)); return z || ''; }
+function zhCity(c){ if (ZH[c]) return ZH[c]; const k = ZHK[ckey(c)]; if (k) return k; const al = ALIAS[c]; const z = al && al.find(x => /[\u4e00-\u9fff]/.test(x)); return z || ''; }
 function monthZh(a, b){ const m1 = +a.slice(5,7), m2 = +b.slice(5,7); return m1 === m2 ? `${m1}月` : `${m1}–${m2}月`; }
 function fitFont(ctx, text, maxW, size, weight){ let s = size; do { ctx.font = `${weight} ${s}px -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif`; s -= 2; } while (ctx.measureText(text).width > maxW && s > 20); }
 function wrapLines(ctx, text, maxW){ const out = []; let line = ''; for (const ch of String(text)) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
