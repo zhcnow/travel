@@ -96,6 +96,15 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
 .hintbig{background:#fff3b0;border:2px solid #e0b100;color:#5a4300!important;font-size:17px!important;font-weight:700;border-radius:10px;padding:10px!important}
 .fb{background:#fff;border:1px solid #e0dad0;border-radius:12px;padding:12px 14px;margin:12px 0}
 .fb textarea{min-height:70px}
+.entry{margin:8px 0 2px}
+.etitle{font-size:15px;font-weight:800;color:#0e4b5a;margin:0 2px 6px}
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ebtn{font-size:20px;font-weight:800;padding:12px 6px;line-height:1.25;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.ebtn span{display:block;font-size:12px;font-weight:400;margin-top:4px;opacity:.95}
+.ebtn.find{background:#0e4b5a;color:#fff}
+.ebtn.add{background:#e0763a;color:#fff}
+.flash{animation:flash 1.2s ease 1}
+@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 5px #f2a541}}
 .city-tag{display:inline-block;background:#0e4b5a;color:#fff;font-size:12px;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
 @media (max-width:380px){.sgrid b{font-size:24px}}
 </style>
@@ -116,8 +125,15 @@ h2.sec{font-size:17px;margin:16px 2px 4px;color:#0e4b5a}
   </div>
   <div class="here" id="sHere"></div>
 </div>
+<div class="entry">
+  <div class="etitle">你来这里想做什么？ · What would you like to do?</div>
+  <div class="egrid">
+    <button type="button" class="ebtn find" id="eFind">🔍 找搭子<span>看看谁也去同一个城市<br>Find buddies</span></button>
+    <button type="button" class="ebtn add" id="eAdd">➕ 我也上地图<span>填城市和日期，让别人找到你<br>Add myself</span></button>
+  </div>
+</div>
 <div class="modes" id="modes">
-  <div class="mlabel">你想看谁？选一种 · What do you want to see?</div>
+  <div class="mlabel">🔍 找搭子：你想看谁？选一种 · Find buddies: pick a view</div>
   <div class="mgrid">
     <button type="button" data-m="all">👥 所有人<span>所有城市、所有日期<br>Everyone</span></button>
     <button type="button" data-m="filter">🔍 自己筛选<span>按城市和/或日期<br>Filter</span></button>
@@ -671,6 +687,8 @@ window.addEventListener('popstate', () => { if ($('dlgS').open) { shareHist = fa
 $('sX').onclick = () => closeShare();
 function shareMine(id){ const p = people.find(x => x.id === id); if (!p) return; map.closePopup(); openShare(p, false); }
 $('sNick').onchange = renderShare;
+$('eFind').onclick = () => { const m = $('modes'); m.scrollIntoView({behavior:'smooth', block:'start'}); m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); };
+$('eAdd').onclick = () => $('addBtn').onclick();
 $('fbSend').onclick = async () => {
   const m = $('fbMsg').value.trim(); if (m.length < 2) { $('fbErr').textContent = '先写点建议 · Please write something'; return; }
   $('fbSend').disabled = true; $('fbErr').textContent = '';
