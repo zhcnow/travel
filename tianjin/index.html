@@ -152,7 +152,7 @@ function send(p){var x=new XMLHttpRequest();x.open("POST",SBU+"/rest/v1/tj_track
  x.onload=function(){if(x.status>=200&&x.status<300){lastSent=Date.now();msg="最近一次分享："+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});render()}};
  x.send(JSON.stringify({device:dev,who:(ls("tjname")||"").slice(0,20)||null,lat:p.lat,lng:p.lng,acc:p.acc,ts:new Date(p.t).toISOString()}))}
 function onPos(pos){var p={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),t:pos.timestamp||Date.now()};
- var now=Date.now();if(!last||now-lastSent>180000||(now-lastSent>60000&&dist(last,p)>150)){last=p;send(p)}}
+ var now=Date.now();if(!last||now-lastSent>180000||(now-lastSent>60000&&dist(last,p)>150)){last=p;lastSent=now;send(p)}}
 function onErr(e){msg=(e&&e.code===1)?"手机没有允许这个网页用定位，所以位置没有分享。要分享的话，在弹出的提示里点“允许”。":"暂时拿不到位置，过一会儿会再试。";render()}
 function start(){if(!navigator.geolocation){msg="这个浏览器不能用定位。";render();return}
  if(watch===null){try{watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:60000,timeout:30000})}catch(e){onErr()}}}
